@@ -23,7 +23,7 @@ Sections:
 | 1 Frame the problem | Prompts 1.1-1.4; three statements in student's own words; checkpoint | **Partly done for the bank topic.** 1.1 interview started 2026-12-02 (background given, question 1 of 5 asked, not yet answered). 1.2 done 2026-11-30 for the earlier housing topics. 1.3 drafted by Claude for the bank topic 2026-12-02 (decision-maker: FDIC examiners). **Still to do:** rewrite in own words (with the new yes/no target, net loss next year), run Prompt 1.4, pass checkpoint. | Section 7 |
 | 2 Find viable data | Prompts 2.1-2.4; scorecard with no fails | **Done (viable).** 2.1 search: 6 candidates, 2026-12-03. 2.3 correlation screen and 2.4 scorecard: all pass, Room to grow = concern. 2.2 (full read-only inspection with missing share per column) only partly done. | `documentation/bank_data_search_prompt.md`, `documentation/bank_viability_scorecard.md`, `documentation/correlation_matrix_bank*.csv` |
 | 3 Workspace + GitHub | Folder layout, README, CLAUDE.md, public repo | **Done 2026-12-10.** Public repo https://github.com/emcnaughton14/buan314-370-project-mcnaughton ; first commit 204dfbb pushed and matches GitHub. Course folder layout on the Mac (`~/Documents/buan314`); old topics in `archive/` (not on GitHub). Commits are made by Claude from its copy of the repo after each finished step; the Mac folder is kept in sync. Still to do: paste final problem statements into README once draft 2 is done. | README.md, CLAUDE.md, .gitignore |
-| 4 Collect + provenance | Download script, provenance record, checksum | **Mostly done.** `scripts/01_build_bank_dataset.R` (was `build_bank_dataset.R`) downloads by script. Provenance started in Section 4 below. R script not yet run on the Mac (cloud had no R; CSV built by an identical Python mirror). | Section 4 |
+| 4 Collect + provenance | Download script, provenance record, checksum | **Done except student confirmation, 2026-12-10.** `scripts/01_build_bank_dataset.R` ran in RStudio on the Mac: 244,615 rows x 54 columns, 6,600 banks, loss_next4q 9,879 yes / 208,831 no / 25,905 NA, nim_4q_ahead 218,710 rows: all values identical to the first build. License quoted from data.gov; student to confirm license + citation. | Section 4 |
 | 5 Clean + codebook | Audit, cleaning plan, cleaning script, codebook, validation | Not started. Known issue: extreme ratios from tiny-capital banks. | Section 5 |
 | 6 Explore | Exploration plan, correlation matrix table + heat map | Not started | |
 | 7 Visualize | 6+ figures, 4+ chart forms, by script | Not started | |
@@ -123,11 +123,11 @@ The course asks for three lines per loop: what was tried, why it failed, what ch
 |---|---|
 | Source and publisher | FDIC BankFind Suite API, "financials" dataset. Published by the Federal Deposit Insurance Corporation (FDIC). |
 | Address | API docs: https://api.fdic.gov/banks/docs/ · Endpoint: https://api.fdic.gov/banks/financials · Field definitions: https://api.fdic.gov/banks/docs/risview_properties.yaml · Same data on the web: https://banks.data.fdic.gov/bankfind-suite/financialreporting · data.gov listing: https://catalog.data.gov/dataset/fdic-bankfind-suite-api |
-| Date downloaded | 2026-12-02 (by script, one request per quarter) |
+| Date downloaded | 2026-12-02 (first build), 2026-12-10 (R script on the Mac; official copy). One request per quarter |
 | Version | Quarters 2015-03-31 through 2026-09-30 (47 quarters); 2026 Q3 was the latest posted on 2026-12-02 |
-| License and citation | data.gov lists the license as "us-pd" (US public domain). **UNVERIFIED:** the FDIC's own terms page and the citation the FDIC asks for have not been quoted yet. |
+| License and citation | data.gov catalog page for this dataset (https://catalog.data.gov/dataset/fdic-bankfind-suite-api), checked 2026-12-10: "License: us-pd" (US Public Domain, https://www.usa.gov/publicdomain/label/1.0/); "Public: This dataset is intended for public access and use."; publisher "Federal Deposit Insurance Corporation". The FDIC API documentation page has no terms of use and no preferred citation, and says users "are currently not required to register and obtain a unique 'key'". Suggested citation (our own form, since FDIC gives none): Federal Deposit Insurance Corporation, *BankFind Suite API: Financials* (Call Report data), 2015 Q1-2026 Q3, https://api.fdic.gov/banks/docs/, downloaded 2026-12-10. **Student to confirm** by opening both links. |
 | How obtained | Scripted: `build_bank_dataset.R` calls the API with filter `REPDTE:<quarter>`, 37 fields, limit 10,000, JSON. No key or sign-in. The script stops if rows received do not equal FDIC's stated total for that quarter. |
-| File facts | `data/raw/fdic_financials_2015q1_2026q3.csv`: 69,301,002 bytes (66.1 MB), 244,615 rows + header, 37 columns. SHA-256: `6f60e5ef193ffa17b36bfdafa05bc5388d776e5ebed7e2eb1d34c072d01b7457` |
+| File facts | Official copy (made by the R script on the student's Mac, 2026-12-10): `data/raw/fdic_financials_2015q1_2026q3.csv`, 69,058,898 bytes, 244,615 rows + header, 37 columns, SHA-256 `89884bf72c7f0640c77d2e4b3f48c527495decddc170628c5fb15933e62eb07a`. The first build (2026-12-02, Python mirror in the cloud) was 69,301,002 bytes, SHA-256 `6f60e5ef...b7457`: every value is the same, only the number formatting in the text file differs. Note: re-downloading later can change the checksum if the FDIC revises past reports, so the row counts and checkpoint numbers are the main check. |
 | What it covers | One row = one FDIC-insured institution in one quarter. All institutions that filed a Call Report, 2015 Q1 to 2026 Q3. 6,600 distinct banks (6,496 in 2015 Q1, 4,284 in 2026 Q3). Data are collected by law through the quarterly Call Reports (FFIEC 031/041/051). |
 | Known limits | Dollar amounts in $ thousands. Uninsured deposits (DEPUNA) reported only by banks with $1B+ assets. 799 rows (foreign-bank branches OI, noninsured NC) miss several items. Loans are at book value; no market value or loan interest rates; no jumbo split. Income items are year-to-date. |
 | Check against publisher | All-bank unrealized securities loss at 2022 Q4 = -$619.0B; FDIC Quarterly Banking Profile reported about $620B. |
@@ -223,15 +223,16 @@ Entries before 2026-12-07 are *(reconstructed)* from chat history. Earlier topic
 | 2026-12-09 | Allowed Claude to connect to the Mac for Part 3 | Built course folder layout; moved bank files to data/processed, scripts/, documentation/; old topics to archive/earlier_topics/; wrote README, CLAUDE.md, .gitignore, proposal/provenance/audit/codebook/wrangling/prompt/postmortem files | many (moves only, nothing deleted) |
 | 2026-12-10 | "its done" (repo created on github.com) | Repo found as `buan314-370-project-mcnaughton.` (trailing period), public. First commit prepared (204dfbb); push refused until the Claude GitHub App is installed on the repo | repo: 26 files |
 | 2026-12-10 | "ok done" (Claude GitHub App installed; repo renamed without the trailing period) | Pushed first commit 204dfbb to github.com/emcnaughton14/buan314-370-project-mcnaughton; GitHub shows the same commit. Part 3 checkpoint met except README statements | project_log.md |
+| 2026-12-10 | Ran scripts/01_build_bank_dataset.R in RStudio (screenshot of end of output) | Checked the Mac output against the first build: same 244,615 x 54, all values identical; recorded new checksum; quoted license from data.gov; FDIC gives no citation, suggested one | data_provenance.md, project_log.md |
 
 ---
 
 ## 8. Open items
 
 1. Part 0: confirm RStudio opens and run Prompt 0.1 (Git, R, RStudio, tidyverse, plotly, renv, janitor versions).
-2. Run `build_bank_dataset.R` in RStudio and compare its printed checkpoints with this log (244,615 rows; 6,600 banks; loss_next4q 9,879 / 208,831 / 25,905).
+2. Done 2026-12-10: R script ran on the Mac, results identical.
 3. Part 1: rewrite the three bank statements in your own words with the new yes/no target; run Prompt 1.4; decide whether to finish the 1.1 interview for the record.
-4. Provenance: quote the FDIC's terms of use and preferred citation (currently UNVERIFIED).
+4. Provenance: license quoted 2026-12-10; student to open the two links and confirm license + citation.
 5. Save the FDIC failed bank list as a raw file by script if it stays in the report.
 6. Decide whether FRED rates and HMDA jumbo share are still needed.
 7. Part 3 done 2026-12-10. Duplicate download `archive/duplicates/bank_quarter_fdic (3).csv` (identical checksum) can be deleted when the student is ready.
