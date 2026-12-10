@@ -1,0 +1,30 @@
+# Data provenance
+
+_Kept in step with `documentation/project_log.md`._
+
+### Source 1: FDIC BankFind Suite, financials (Call Report data)
+
+| Field | Record |
+|---|---|
+| Source and publisher | FDIC BankFind Suite API, "financials" dataset. Published by the Federal Deposit Insurance Corporation (FDIC). |
+| Address | API docs: https://api.fdic.gov/banks/docs/ · Endpoint: https://api.fdic.gov/banks/financials · Field definitions: https://api.fdic.gov/banks/docs/risview_properties.yaml · Same data on the web: https://banks.data.fdic.gov/bankfind-suite/financialreporting · data.gov listing: https://catalog.data.gov/dataset/fdic-bankfind-suite-api |
+| Date downloaded | 2026-12-02 (by script, one request per quarter) |
+| Version | Quarters 2015-03-31 through 2026-09-30 (47 quarters); 2026 Q3 was the latest posted on 2026-12-02 |
+| License and citation | data.gov lists the license as "us-pd" (US public domain). **UNVERIFIED:** the FDIC's own terms page and the citation the FDIC asks for have not been quoted yet. |
+| How obtained | Scripted: `build_bank_dataset.R` calls the API with filter `REPDTE:<quarter>`, 37 fields, limit 10,000, JSON. No key or sign-in. The script stops if rows received do not equal FDIC's stated total for that quarter. |
+| File facts | `data/raw/fdic_financials_2015q1_2026q3.csv`: 69,301,002 bytes (66.1 MB), 244,615 rows + header, 37 columns. SHA-256: `6f60e5ef193ffa17b36bfdafa05bc5388d776e5ebed7e2eb1d34c072d01b7457` |
+| What it covers | One row = one FDIC-insured institution in one quarter. All institutions that filed a Call Report, 2015 Q1 to 2026 Q3. 6,600 distinct banks (6,496 in 2015 Q1, 4,284 in 2026 Q3). Data are collected by law through the quarterly Call Reports (FFIEC 031/041/051). |
+| Known limits | Dollar amounts in $ thousands. Uninsured deposits (DEPUNA) reported only by banks with $1B+ assets. 799 rows (foreign-bank branches OI, noninsured NC) miss several items. Loans are at book value; no market value or loan interest rates; no jumbo split. Income items are year-to-date. |
+| Check against publisher | All-bank unrealized securities loss at 2022 Q4 = -$619.0B; FDIC Quarterly Banking Profile reported about $620B. |
+
+### Source 2: FDIC failed bank list (descriptive use only)
+
+| Field | Record |
+|---|---|
+| Source | FDIC Bank Failures and Assistance Data, via https://api.fdic.gov/banks/failures ; data.gov: https://catalog.data.gov/dataset/bank-failures-and-assistance-data |
+| Date | Queried 2026-12-03: 42 failures since January 2015 |
+| Status | **Not yet saved as a raw file in the project folder.** Needs a download script and file facts before it is used. |
+
+### Planned sources (not yet pulled)
+- FRED (St. Louis Fed) interest rates, e.g. 10-year Treasury, fed funds.
+- HMDA (CFPB/FFIEC) for jumbo share, if the jumbo subcategory stays.

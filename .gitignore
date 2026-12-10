@@ -1,0 +1,19 @@
+# scratch work and R session clutter
+scratch/
+.Rhistory
+.RData
+.Rproj.user/
+.Ruserdata
+# operating-system clutter
+.DS_Store
+Thumbs.db
+# passwords, keys, tokens
+.env
+*.env
+.Renviron
+*.pem
+*.key
+# data files over 50 MB stay off GitHub; scripts/01_build_bank_dataset.R re-downloads them
+data/raw/*.csv
+data/processed/*.csv
+archive/earlier_topics/data/

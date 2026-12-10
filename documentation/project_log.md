@@ -1,0 +1,236 @@
+# BUAN 314-370 Project Log: US Banks Squeezed by Low-Rate Mortgages
+
+Running record of everything done on the project, kept for the static report (Overleaf), the replication package and the postmortem.
+Started 2026-12-07. Entries before that date were reconstructed from the project's chat history and files; they are marked *(reconstructed)*.
+
+Sections:
+1. Status by course part
+2. Decisions log
+3. Topic loops (Part 2 "when the data cannot answer the question")
+4. Provenance record
+5. Codebook (pointer + summary)
+6. Wrangling log
+7. Prompt log
+8. Open items
+
+---
+
+## 1. Status by course part
+
+| Part | What the course asks | Status (2026-12-07) | Evidence / file |
+|---|---|---|---|
+| 0 Tools and accounts | Prompt 0.1 check: Git, R, RStudio, tidyverse, plotly, renv, janitor. GitHub + Overleaf accounts | **Done 2026-12-09.** R 4.6.1, RStudio, Git 2.50.1 (Apple Git-155); tidyverse, plotly, httr, jsonlite 2.0.0 present; renv 1.3.1 and janitor 2.2.1 installed with OK. Bank CSV read in R: 244,615 rows x 54 columns (matches). | scripts/00_check_setup.R |
+| 1 Frame the problem | Prompts 1.1-1.4; three statements in student's own words; checkpoint | **Partly done for the bank topic.** 1.1 interview started 2026-12-02 (background given, question 1 of 5 asked, not yet answered). 1.2 done 2026-11-30 for the earlier housing topics. 1.3 drafted by Claude for the bank topic 2026-12-02 (decision-maker: FDIC examiners). **Still to do:** rewrite in own words (with the new yes/no target, net loss next year), run Prompt 1.4, pass checkpoint. | Section 7 |
+| 2 Find viable data | Prompts 2.1-2.4; scorecard with no fails | **Done (viable).** 2.1 search: 6 candidates, 2026-12-03. 2.3 correlation screen and 2.4 scorecard: all pass, Room to grow = concern. 2.2 (full read-only inspection with missing share per column) only partly done. | `documentation/bank_data_search_prompt.md`, `documentation/bank_viability_scorecard.md`, `documentation/correlation_matrix_bank*.csv` |
+| 3 Workspace + GitHub | Folder layout, README, CLAUDE.md, public repo | **In progress 2026-12-09.** Course folder layout set up on the Mac and in the project library; README, CLAUDE.md, .gitignore and the course documentation files created; earlier-topic files moved to `archive/earlier_topics/` (nothing deleted). **Still to do:** Git + public GitHub repo (needs student OK). | README.md, CLAUDE.md, documentation/*.md |
+| 4 Collect + provenance | Download script, provenance record, checksum | **Mostly done.** `scripts/01_build_bank_dataset.R` (was `build_bank_dataset.R`) downloads by script. Provenance started in Section 4 below. R script not yet run on the Mac (cloud had no R; CSV built by an identical Python mirror). | Section 4 |
+| 5 Clean + codebook | Audit, cleaning plan, cleaning script, codebook, validation | Not started. Known issue: extreme ratios from tiny-capital banks. | Section 5 |
+| 6 Explore | Exploration plan, correlation matrix table + heat map | Not started | |
+| 7 Visualize | 6+ figures, 4+ chart forms, by script | Not started | |
+| 8 Predict | Linear regression (nim_4q_ahead) + linear probability model (loss_next4q) | Not started (targets already built) | |
+| 9 Replication package | Master script, fresh-copy test | Not started | |
+| 10 Static report | LaTeX in Overleaf | Not started | |
+| 11 Interactive report | One hand-written HTML file on GitHub Pages | Not started | |
+| 12 Presentation | 20 min recorded | Not started | |
+| 13 Postmortem | Student's own assessment | Not started (this log is its evidence) | |
+
+## 1b. Problem statements (student's own words)
+
+### Draft 1 (2026-12-07), verbatim
+
+**Descriptive:** FDIC bank examiners need to compare how unrealized securities losses (as a percentage of total equity capital) and average cost of funds (in percent) changed across small, medium, and large FDIC-insured banks between 2015 Q1 and 2026 Q3—where one row is one bank in one quarter—to see which bank size tiers built up the heaviest interest-rate pressure so examiners know where balance-sheet risk is concentrated.
+
+**Predictive:** At the end of each calendar quarter, to decide which FDIC-insured banks need closer supervisory attention, FDIC examiners want to use each bank's current financial ratios (one row = one bank-quarter) to forecast two outcomes four quarters ahead: the bank's Net Interest Margin (in percent) and whether the bank will post a quarterly net loss (yes or no), allowing examiners to spot weakening banks a full year before losses hit.
+
+**Prescriptive:** At the end of each quarter, using those four-quarter-ahead forecasts for every FDIC-insured bank (one row = one bank-quarter), FDIC examiners must decide which banks to place on a priority early-review list for the upcoming quarter to maximize the number of future net-loss banks caught early, subject to a strict staffing cap of reviewing no more than a fixed maximum number of banks per quarter.
+
+**Prompt 1.4 review of draft 1 (problems only):** Descriptive 5, Predictive 5, Prescriptive 4 = 14.
+- D1 "small, medium, and large" not defined (data has 4 asset tiers: under $1B, $1B-$10B, $10B-$100B, over $100B).
+- D2 "average cost of funds": mean or median across banks not stated; measure is FDIC INTEXPY (interest expense / earning assets, annualized).
+- D3 "heaviest interest-rate pressure" vague.
+- D4 "where balance-sheet risk is concentrated" vague.
+- D5 no link to low-rate mortgages / MBS, the project's topic.
+- P1 "quarterly net loss" does not match the target: loss_next4q uses FDIC ROA, which is year-to-date and annualized.
+- P2 moment of prediction "end of each calendar quarter": the Call Report is not filed or published until weeks later.
+- P3 "current financial ratios" vague.
+- P4 "weakening banks" vague.
+- P5 period not stated.
+- R1 "fixed maximum number" has no number.
+- R2 "caught early" vague.
+- R3 value not stated.
+- R4 period not stated.
+
+---
+
+## 2. Decisions log
+
+Every decision here was made by the student unless marked otherwise.
+
+| Date | Decision | Why / note |
+|---|---|---|
+| 2026-11-27 | Use R (RStudio on macOS) for all work | Course allows R or Python |
+| 2026-11-27 | Only real downloaded data from official sources; never fabricate or fill missing values; record source links | Student rule |
+| 2026-11-27 | Go one part at a time; wait for go-ahead after each part | Student rule |
+| 2026-11-27 | Claude gives commented R code to run in RStudio, with plain-language steps | "the whole point of this is for you to give me code to test it in rstudio" |
+| 2026-11-27 | Cleaning rules: describe first with no dropping/capping/recoding; recode bad values to missing rather than drop rows; one missing-values list; means from non-missing values; any imputation only with OK, in its own column; set a seed; print checkpoint numbers; keep a log | From course slides, shared by student |
+| 2026-12-02 | **Topic: all FDIC-insured US banks, big and small**, holding low-rate long mortgages / MBS against higher funding costs. Jumbo loans a possible subcategory; PE / AI-startup lending a side note only | Fourth topic (see Section 3) |
+| 2026-12-02 | Period: 2015 Q1 to latest quarter (2026 Q3) | Chosen over 2019 Q1 start to give a longer calm baseline |
+| 2026-12-02 | Decision-maker in draft statements: FDIC bank examiners | Claude's draft; student to confirm in own words |
+| 2026-12-03 | Regression target: `nim_4q_ahead` (net interest margin 4 quarters later, %) | Passes correlation (r = 0.84 with current NIM, trimmed) |
+| 2026-12-03 | **Yes/no target changed** from "bank fails within 4 quarters" to `loss_next4q` (bank has negative ROA 4 quarters later) | Failure target failed the correlation line: 133 yes of 227,253 rows, max \|r\| = 0.035. Net loss: 4.5% yes, r = -0.23 with current ROA. Failed bank list kept for description only |
+| 2026-12-03 | Add both target columns to the R script | Approved by student |
+| 2026-12-09 | "Average" = median across banks | Student: so outliers don't affect it as much |
+| 2026-12-09 | Study period: pre-COVID to now, read as 2019 Q1 to 2026 Q3 (149,112 bank-quarters, 5,517 banks). The 2015-2018 rows stay in the download, not used | Student: "the last 5 years or precovid to now" |
+| 2026-12-09 | Moment of prediction: when each quarter's Call Report data is published (not the last day of the quarter) | Student: "after the data comes out for the quarter reports" |
+| 2026-12-09 | What counts as "risky" for a bank: decide after seeing the data (Part 6) | Student |
+| 2026-12-09 | Size tiers: small = under $1B, medium = $1B-$10B, large = over $10B in total assets (2019 Q1-2026 Q3: 118,611 / 25,573 / 4,928 bank-quarters). To be built as a 3-level column in Part 5 | Chosen over equal thirds (under $180M / $180M-$551M / over $551M), which would put a $600M bank in the same group as the largest banks |
+| 2026-12-09 | Create GitHub repo `buan314-370-project-mcnaughton` (public) | Chosen on card. Claude could not create it from its side, so the student creates it on github.com |
+| 2026-12-07 | Keep one running log file for the Overleaf report (this file) | Student request |
+
+---
+
+## 3. Topic loops (Part 2)
+
+The course asks for three lines per loop: what was tried, why it failed, what changed.
+
+**Loop 1: Washington ZIP codes (2026-11-27)** *(reconstructed)*
+- Tried: home value vs income for all 606 Washington ZIP codes (Zillow ZHVI + Census ACS), focused on Olympia 98501.
+- Why it changed: student wanted several states and job / population growth, which are only published by county.
+- Changed to: county level, 9 states.
+
+**Loop 2: County "undervalued markets", 883 counties in WA, TX, SoCal, OH, IN, MO, TN, KY, AR (2026-11-27)** *(reconstructed)*
+- Tried: Zillow, BLS QCEW, Census BDS, PEP and ACS; targets home value change 2020-25 and rent covers mortgage at Freddie Mac 7.33%. Scorecard: no fails.
+- Why it changed: student found the question too broad (scope: four projects in one) and wanted a forward-looking supply/demand angle (2026-11-30).
+- Changed to: mortgage rate lock-in effect.
+
+**Loop 3: Texas county lock-in, then five states (2026-11-30)** *(reconstructed)*
+- Tried: HMDA 2018-23 originations by rate bucket + Realtor.com listings, 254 Texas counties; then 508 counties in TX, WA, CA, WI, OH.
+- Why it failed: Texas = 254 rows (Size fail); yes/no target too rare (9 of 226); in five states, lock-in shares barely correlated with price change (\|r\| <= 0.12); Realtor.com is a private company and its terms could not be checked.
+- Changed to: banks holding the low-rate loans (2026-12-02).
+
+**Loop 4 (inside the bank topic): failure target (2026-12-03)**
+- Tried: classification target "bank fails within the next 4 quarters" from the FDIC failed bank list.
+- Why it failed: only 133 yes rows out of 227,253 (38 failed banks); strongest correlation 0.035.
+- Changed to: `loss_next4q` (net loss one year ahead).
+
+---
+
+## 4. Provenance record
+
+### Source 1: FDIC BankFind Suite, financials (Call Report data)
+
+| Field | Record |
+|---|---|
+| Source and publisher | FDIC BankFind Suite API, "financials" dataset. Published by the Federal Deposit Insurance Corporation (FDIC). |
+| Address | API docs: https://api.fdic.gov/banks/docs/ · Endpoint: https://api.fdic.gov/banks/financials · Field definitions: https://api.fdic.gov/banks/docs/risview_properties.yaml · Same data on the web: https://banks.data.fdic.gov/bankfind-suite/financialreporting · data.gov listing: https://catalog.data.gov/dataset/fdic-bankfind-suite-api |
+| Date downloaded | 2026-12-02 (by script, one request per quarter) |
+| Version | Quarters 2015-03-31 through 2026-09-30 (47 quarters); 2026 Q3 was the latest posted on 2026-12-02 |
+| License and citation | data.gov lists the license as "us-pd" (US public domain). **UNVERIFIED:** the FDIC's own terms page and the citation the FDIC asks for have not been quoted yet. |
+| How obtained | Scripted: `build_bank_dataset.R` calls the API with filter `REPDTE:<quarter>`, 37 fields, limit 10,000, JSON. No key or sign-in. The script stops if rows received do not equal FDIC's stated total for that quarter. |
+| File facts | `data/raw/fdic_financials_2015q1_2026q3.csv`: 69,301,002 bytes (66.1 MB), 244,615 rows + header, 37 columns. SHA-256: `6f60e5ef193ffa17b36bfdafa05bc5388d776e5ebed7e2eb1d34c072d01b7457` |
+| What it covers | One row = one FDIC-insured institution in one quarter. All institutions that filed a Call Report, 2015 Q1 to 2026 Q3. 6,600 distinct banks (6,496 in 2015 Q1, 4,284 in 2026 Q3). Data are collected by law through the quarterly Call Reports (FFIEC 031/041/051). |
+| Known limits | Dollar amounts in $ thousands. Uninsured deposits (DEPUNA) reported only by banks with $1B+ assets. 799 rows (foreign-bank branches OI, noninsured NC) miss several items. Loans are at book value; no market value or loan interest rates; no jumbo split. Income items are year-to-date. |
+| Check against publisher | All-bank unrealized securities loss at 2022 Q4 = -$619.0B; FDIC Quarterly Banking Profile reported about $620B. |
+
+### Source 2: FDIC failed bank list (descriptive use only)
+
+| Field | Record |
+|---|---|
+| Source | FDIC Bank Failures and Assistance Data, via https://api.fdic.gov/banks/failures ; data.gov: https://catalog.data.gov/dataset/bank-failures-and-assistance-data |
+| Date | Queried 2026-12-03: 42 failures since January 2015 |
+| Status | **Not yet saved as a raw file in the project folder.** Needs a download script and file facts before it is used. |
+
+### Planned sources (not yet pulled)
+- FRED (St. Louis Fed) interest rates, e.g. 10-year Treasury, fed funds.
+- HMDA (CFPB/FFIEC) for jumbo share, if the jumbo subcategory stays.
+
+---
+
+## 5. Codebook (pointer + summary)
+
+Full variable list with FDIC titles: `documentation/bank_data_dictionary.md`. It becomes `documentation/codebook.md` in Part 5, with ranges and missing shares computed from the processed file.
+
+Processed file today: `data/processed/bank_quarter_fdic.csv` (moved from `data/` on 2026-12-09; same file, SHA-256 bdb37485...d521a): 244,615 rows, 54 columns (37 FDIC fields + 17 built columns).
+
+| Built column | Formula | Role |
+|---|---|---|
+| report_date, year, quarter | from REPDTE | time |
+| size_group | ASSET cut at $1B / $10B / $100B (our cutoffs) | categorical (4) |
+| unrealized_htm, unrealized_afs, unrealized_total | fair value minus amortized cost | $ thousands |
+| unrealized_pct_equity | 100 x unrealized_total / EQ | descriptive outcome, % |
+| mortgage_pct_assets | 100 x LNRERES / ASSET | driver, % |
+| long_mortgage_pct_assets | 100 x (LNRS5T15 + LNRSOV15) / ASSET | driver: "stuck at old low rates", % |
+| deposits_pct_assets, borrowing_pct_assets, insured_pct_domestic_deposits | ratios | drivers, % |
+| uninsured_reported | ASSET >= $1B and DEPUNA present | flag |
+| nim_4q_ahead | NIMY of the same bank 4 quarters later | **regression target**, %; 218,710 rows have it |
+| roa_4q_ahead | ROA of the same bank 4 quarters later | helper |
+| loss_next4q | 1 if roa_4q_ahead < 0, 0 if >= 0, NA otherwise | **classification target**: 9,879 yes / 208,831 no / 25,905 NA |
+
+---
+
+## 6. Wrangling log
+
+| Step | Date | What changed | Why | Rows before | Rows after | Script |
+|---|---|---|---|---|---|---|
+| 1 | 2026-12-02 | Downloaded 47 quarters and stacked them; text columns kept as text, others numeric | Build raw file | 0 | 244,615 | build_bank_dataset.R |
+| 2 | 2026-12-02 | Added date, size group, unrealized loss and ratio columns. No rows dropped, nothing filled in | Variables the statements need | 244,615 | 244,615 | build_bank_dataset.R |
+| 3 | 2026-12-03 | Added nim_4q_ahead, roa_4q_ahead, loss_next4q (blank where the bank stopped filing or the year ahead is past 2026 Q3) | Model targets | 244,615 | 244,615 | build_bank_dataset.R |
+
+Cleaning proper (Part 5) has not started. Note for Part 5: some tiny or near-zero-capital banks give huge ratios (unrealized_pct_equity from -479,900% to +336,420%; NIMY max 1,125%). Per the student's rules these would be recoded to missing with a logged reason, not dropped, and only with the student's OK.
+
+---
+
+## 7. Prompt log
+
+Format: date · the student's prompt (quoted, or summarized when it was a long pasted course card) · what Claude did · files changed.
+Entries before 2026-12-07 are *(reconstructed)* from chat history. Earlier topics are kept because the course asks for every loop back from Part 2.
+
+| Date | Prompt | What came back | Files |
+|---|---|---|---|
+| 2026-11-27 | Prompt 0.1 card filled: R/RStudio, macOS, tidyverse, plotly, renv, janitor | Check set up to run on the Mac, waiting for folder approval; it never ran | none |
+| 2026-11-27 | "are you able to help me come up with an idea that would be intresting for a project like this?" | Three ideas (Airbnb SD, hotel cancellations, telco churn) | none |
+| 2026-11-27 | Asked for jobs vs home price data to find undervalued homes; chose Washington around 98501 | Built WA ZIP dataset (Zillow, Census) | build_wa_zip_data.R, wa_zip_housing.csv, data_dictionary.md |
+| 2026-11-27 | "the project is asking for you to gather the data in like a certain website and not to make up data" | Confirmed: official sources only, links recorded | none |
+| 2026-11-27 | Drafted investor-based statements in own words (housing) | Claude drafted three versions for editing | none |
+| 2026-11-27 | Drop Olympia focus; add TX, SoCal coast, Midwest, Mid-South; focus on jobs created/lost, pay, population | Rebuilt at county level, 883 counties | build_county_data.R, county_housing_jobs.csv, county_data_dictionary.md |
+| 2026-11-27 | Assume 720 credit, $100k income, 7.375% rate; later chose Freddie Mac's published 7.33% | Assumptions labeled; rate switched | build_county_data.R |
+| 2026-11-27 | Asked why rent was missing: "dont fabricate the data if there isnt there" | Explained Zillow coverage; added Census ACS rent as its own column, gaps left blank | build_county_data.R |
+| 2026-11-27 | Prompt 1.4 card with own-words statement (housing) | 15 problems listed, then 11 on the five-parts table; fixed one at a time in conversation | none |
+| 2026-11-27 | Part 2 scorecard pasted; "the whole point of this is for you to give me code to test it in rstudio" | Scorecard no fails; R script for the checks | part2_viability.R, documentation/viability_scorecard.md, correlation_matrix_part2.csv |
+| 2026-11-27 | Pasted cleaning rules from class slides | Rules adopted for Part 5 | none |
+| 2026-11-27 | Pasted professor's example R script; asked how to load data without a huge file | Short read.csv starter script in the professor's style | none |
+| 2026-11-30 | Prompt 1.2 card (three housing candidates) | Skeptical-manager scores | none |
+| 2026-11-30 | "biggest problem with this project ... i think i should do a specific area say texas" | Scope warning; pivot discussed | none |
+| 2026-11-30 | Pivot to lock-in effect; long spec for Texas county lock-in dataset | Built Texas dataset (HMDA + Realtor.com), first in Python | build_texas_lockin.py, texas_county_lockin.csv |
+| 2026-11-30 | "i want it built in code r not in python did you do that" | Rewritten in R, identical output | build_texas_lockin.R |
+| 2026-11-30 | Prompt 1.3 card (Texas lock-in), then two own-words drafts through Prompt 1.4, then checkpoint | Problems listed per draft; checkpoint 5 pass / 1 fail | none |
+| 2026-11-30 | Part 2 scorecard for Texas | Size fail, target too rare | none |
+| 2026-11-30 | Spec for five-state R pipeline | 508 counties; passes size, but weak lock-in correlations | build_lockin_dataset.R, five_state_county_lockin.csv |
+| 2026-12-02 | "switch the topic idea again to banks holding 30 year loans at low intrest rates specifically jumbo loans ..." | Bank squeeze topic; list of official data to pull | none |
+| 2026-12-02 | "i want all us banks big and small in size"; chose 2015 Q1 to latest | FDIC BankFind pull, 244,615 bank-quarters | build_bank_dataset.R, data/raw/fdic_financials_2015q1_2026q3.csv, data/bank_quarter_fdic.csv, bank_data_dictionary.md |
+| 2026-12-02 | Questions on MBS, maturity, what makes banks fail, high-yield savings | Explanations (background for the report) | none |
+| 2026-12-02 | Prompt 1.3 card for the bank dilemma | Claude drafted the three statements (FDIC examiners) + check table | none |
+| 2026-12-02 | Prompt 1.1 and 1.2 cards; background: finance & real estate major, valet, D1 soccer, interests soccer/snowboarding/pickleball/travel, goal venture capital / startups | Interview started, question 1 of 5 asked; not yet answered | none |
+| 2026-12-03 | Part 2 scorecard pasted for the bank data | Failure target fails correlation; three replacements offered | documentation/bank_viability_scorecard.md, correlation_matrix_bank*.csv |
+| 2026-12-03 | Chose "Net loss next year"; "add the two target columns to the r script" | Targets added; counts printed | build_bank_dataset.R, data/bank_quarter_fdic.csv, bank_data_dictionary.md |
+| 2026-12-03 | Prompt 2.1 card for the bank project | Six candidate sources with links, ranked | documentation/bank_data_search_prompt.md |
+| 2026-12-07 | "help me walk me through this project step by step ... i need ot keep a file of everything that ive done" + instructions file | Recap against the instructions; started this log | documentation/project_log.md |
+| 2026-12-07 | "yeah lets start with those and where is everything the data that ive done" | Started Part 1 (own-words rewrite); listed where the files are | documentation/project_log.md |
+| 2026-12-07 | Pasted three bank problem statements, "own words" | Prompt 1.4 review: 14 problems listed (D5, P5, R4), no rewriting | documentation/project_log.md (Section 1b) |
+| 2026-12-09 | Answered review items: size tiers from historical data, "average" = median, risk defined after data, period pre-COVID to now, predict after quarterly reports come out; asked what "current ratios" and "staffing cap" mean; "lets move on and start workign in r" | Explained both terms; size-tier choice card; Part 0 setup check script | scripts/00_check_setup.R, documentation/project_log.md |
+| 2026-12-09 | Ran 00_check_setup.R, sent screenshot; "do i need to download the file that you made with all the bank data to the r studio" | renv and janitor installed with OK; bank_quarter_fdic.csv downloaded to ~/Documents/buan314/data and read with read_csv + dim() | none on Mac besides the CSV |
+| 2026-12-09 | Re-ran check + dim(banks) (screenshot) | Part 0 checkpoint passed: all packages TRUE, Git 2.50.1, 244615 x 54. Proposed Part 3 | documentation/project_log.md |
+| 2026-12-09 | Allowed Claude to connect to the Mac for Part 3 | Built course folder layout; moved bank files to data/processed, scripts/, documentation/; old topics to archive/earlier_topics/; wrote README, CLAUDE.md, .gitignore, proposal/provenance/audit/codebook/wrangling/prompt/postmortem files | many (moves only, nothing deleted) |
+
+---
+
+## 8. Open items
+
+1. Part 0: confirm RStudio opens and run Prompt 0.1 (Git, R, RStudio, tidyverse, plotly, renv, janitor versions).
+2. Run `build_bank_dataset.R` in RStudio and compare its printed checkpoints with this log (244,615 rows; 6,600 banks; loss_next4q 9,879 / 208,831 / 25,905).
+3. Part 1: rewrite the three bank statements in your own words with the new yes/no target; run Prompt 1.4; decide whether to finish the 1.1 interview for the record.
+4. Provenance: quote the FDIC's terms of use and preferred citation (currently UNVERIFIED).
+5. Save the FDIC failed bank list as a raw file by script if it stays in the report.
+6. Decide whether FRED rates and HMDA jumbo share are still needed.
+7. Part 3: Git + public GitHub repo (folder layout done 2026-12-09). Duplicate download `archive/duplicates/bank_quarter_fdic (3).csv` (identical checksum) can be deleted when the student is ready.
+8. Update your R code: the bank file now lives at `data/processed/bank_quarter_fdic.csv`.
