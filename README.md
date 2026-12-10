@@ -33,6 +33,7 @@ The data files are too large for GitHub (over 50 MB), so they are not in the rep
 |---|---|---|
 | `scripts/00_check_setup.R` | Read-only check of R, RStudio, Git and packages | nothing |
 | `scripts/01_build_bank_dataset.R` | Downloads FDIC Call Report data for every bank, 2015 Q1 to 2026 Q3, and adds ratio and target columns | `data/raw/fdic_financials_2015q1_2026q3.csv`, `data/processed/bank_quarter_fdic.csv` |
+| `scripts/02_audit_data.R` | Read-only audit: describes every column and counts problems (Prompt 5.1) | `output/tables/audit_columns.csv`, `output/tables/audit_problems.csv`, `documentation/data_audit.md` |
 
 ## Data source
 
