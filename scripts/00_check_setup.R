@@ -17,8 +17,8 @@ git <- tryCatch(system("git --version", intern = TRUE), error = function(e) "not
                 warning = function(w) "not installed")
 cat("Git:", git, "\n\n")
 
-#PACKAGES THE COURSE NEEDS (PLUS httr AND jsonlite FOR THE FDIC DOWNLOAD)
-pkgs <- c("tidyverse", "plotly", "renv", "janitor", "httr", "jsonlite")
+#PACKAGES THE COURSE NEEDS
+pkgs <- c("tidyverse", "plotly", "renv", "janitor")
 
 #ONE TABLE: ITEM, INSTALLED OR NOT, VERSION
 check <- data.frame(

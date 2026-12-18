@@ -1,4 +1,4 @@
-# BUAN 314-370 Project Log: US Banks Squeezed by Low-Rate Mortgages
+# BUAN 314-370 Project Log: Buy vs. Rent by US County (earlier topic: US banks squeezed by low-rate mortgages)
 
 Running record of everything done on the project, kept for the static report (Overleaf), the replication package and the postmortem.
 Started 2026-12-07. Entries before that date were reconstructed from the project's chat history and files; they are marked *(reconstructed)*.
@@ -28,6 +28,13 @@ Student's plan (2026-12-18, own words summarized): compare renting vs buying wit
 - Known gaps: Connecticut: Zillow uses the 8 old counties (09001-09015), ACS 2024 uses the 9 planning regions (09110-09190), so the two do not match there. Puerto Rico (78 municipios) and 45 other counties are in ACS only. Zillow ZHVI begins March 2000 and the latest month is November 2026 (2000 has 10 months, 2026 has 11).
 - Not included (decided with reasons in the thread): S&P 500 history (FRED's SP500 series covers only the last 10 years), BEA Regional Price Parities (state and metro only, not county), home insurance and rates by credit score (no official county source). The student's uploaded `cost_of_living_index.csv` (kultranz.com, 50 metros) was not used: not an official source.
 - Status: waiting for the student to run the script in RStudio and give the go-ahead.
+
+### Restart from Part 0 (2026-12-18)
+- Student asked to run the course steps again from the top for this topic. Decision-maker: a loan consultant and wealth management advisor (Buy vs. Rent + market opportunity cost of the down payment).
+- Bank files moved (not deleted) to `archive/bank_topic/` on the Mac and in the repo: scripts 01-04, bank documentation, proposal.md, audit tables, bank data files. Shared logs (this file, prompt, wrangling, codebook, provenance) stay and keep the bank history.
+- Part 0.2 folder layout: data/raw, data/processed, documentation, scripts, output/tables, output/figures, report/static, presentation, docs all present (plus scratch/). A `reports/` folder of opening-candle CSVs on the Mac is not part of this project and was left alone.
+- Part 0.3 CLAUDE.md updated: topic and client, approval before installing or writing analysis code, R only, data/raw never edited, numbered scripts, logs updated after every step, OLS + LPM only with no splits, variable definitions from Census/Zillow/FRED documentation.
+- Part 0.1: `scripts/00_check_setup.R` (read-only) checks R, RStudio, Git, tidyverse, plotly, renv, janitor; waiting for the student's table.
 
 ---
 
@@ -245,6 +252,7 @@ Entries before 2026-12-07 are *(reconstructed)* from chat history. Earlier topic
 | 2026-12-10 | "ok done" (ran 02_audit_data.R) | Read audit: 0 duplicate IDs, 15 checks; wrote cleaning plan with options, counts and blank "My decision" column (Prompt 5.2) | documentation/data_audit.md, output/tables/audit_*.csv, documentation/cleaning_plan.md |
 
 | 2026-12-18 | "yes start building it. and also are you already connected to github? becasue i think i connected you yesterday" (rent vs buy plan agreed in chat) | Wrote and test-ran scripts/01_build_rent_buy_dataset.R (Zillow ZHVI/ZORI, FRED MORTGAGE30US, ACS 2020-2024): 87,210 county-years x 24 columns; confirmed GitHub access; R installed in the cloud workspace with OK | scripts/01_build_rent_buy_dataset.R, .gitignore, documentation/* |
+| 2026-12-18 | "yeah old bank file should move to archive. yes merge it to the main branch on github. also im a little lost ... lets run it from the top. ... advising a loan consultant and wealth management advisor on Buy vs. Rent + down-payment market opportunity cost. Ask: 1. Check if Git, R, RStudio ... 2. Create the standard project folder layout ... 3. Create CLAUDE.md with my standing rules ..." | Moved bank files to archive/bank_topic/ (Mac + repo); checked folder layout (all present); updated CLAUDE.md (new topic, approval-before-acting, OLS + LPM only); 00_check_setup.R now checks the 4 course packages; README rewritten for the topic; merged branch into main | CLAUDE.md, README.md, .gitignore, scripts/00_check_setup.R, archive/bank_topic/*, documentation/project_log.md, prompt_log.md |
 ---
 
 ## 8. Open items
@@ -257,4 +265,4 @@ Entries before 2026-12-07 are *(reconstructed)* from chat history. Earlier topic
 6. Decide whether FRED rates and HMDA jumbo share are still needed.
 7. Part 3 done 2026-12-10. Duplicate download `archive/duplicates/bank_quarter_fdic (3).csv` (identical checksum) can be deleted when the student is ready.
 8. Update your R code: the bank file now lives at `data/processed/bank_quarter_fdic.csv`.
-9. Rent vs buy (2026-12-18): student runs `scripts/01_build_rent_buy_dataset.R` on the Mac; decide whether bank files move to `archive/`; Zillow and Freddie Mac license terms still to be quoted for provenance; S&P 500 source for 20 years still open.
+9. Rent vs buy (2026-12-18): student runs `scripts/00_check_setup.R`, then `scripts/01_build_rent_buy_dataset.R` on the Mac; bank files moved to `archive/bank_topic/` 2026-12-18; Zillow and Freddie Mac license terms still to be quoted for provenance; S&P 500 source for 20 years still open.

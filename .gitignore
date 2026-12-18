@@ -19,3 +19,4 @@ data/raw/*.dat
 data/raw/*.txt
 data/processed/*.csv
 archive/earlier_topics/data/
+archive/bank_topic/data/
