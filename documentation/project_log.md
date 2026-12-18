@@ -36,6 +36,11 @@ Student's plan (2026-12-18, own words summarized): compare renting vs buying wit
 - Part 0.3 CLAUDE.md updated: topic and client, approval before installing or writing analysis code, R only, data/raw never edited, numbered scripts, logs updated after every step, OLS + LPM only with no splits, variable definitions from Census/Zillow/FRED documentation.
 - Part 0.1: `scripts/00_check_setup.R` (read-only) checks R, RStudio, Git, tidyverse, plotly, renv, janitor; waiting for the student's table.
 
+### Metro-level raw files and preview (2026-12-18)
+- Student asked for Zillow ZHVI and ZORI at metro or ZIP level plus FRED MORTGAGE30US and SP500, previewed before any cleaning or joining. Metro level chosen (smaller files; matches the student's earlier metro data); ZIP stays possible.
+- `scripts/02_download_metro_fred.R`: download only, never overwrites; a failed download writes nothing to data/raw. Preview (cloud run): Metro ZHVI 895 rows x 326 columns (1 country row + 894 metros), months 2000-03-31 to 2026-11-30; Metro ZORI 719 rows x 148 columns (1 country + 718 metros), 2015-01-31 to 2026-11-30; MORTGAGE30US 2,908 rows, 1971-04-02 to 2026-12-17, 0 blanks.
+- FRED SP500: the download was refused from the cloud workspace (FRED returns "Access Denied" there). To be checked on the Mac. FRED's SP500 series is limited to about the last 10 years (S&P licensing), so it may not cover a 20-year horizon.
+
 ---
 
 ## 1. Status by course part
@@ -253,6 +258,7 @@ Entries before 2026-12-07 are *(reconstructed)* from chat history. Earlier topic
 
 | 2026-12-18 | "yes start building it. and also are you already connected to github? becasue i think i connected you yesterday" (rent vs buy plan agreed in chat) | Wrote and test-ran scripts/01_build_rent_buy_dataset.R (Zillow ZHVI/ZORI, FRED MORTGAGE30US, ACS 2020-2024): 87,210 county-years x 24 columns; confirmed GitHub access; R installed in the cloud workspace with OK | scripts/01_build_rent_buy_dataset.R, .gitignore, documentation/* |
 | 2026-12-18 | "yeah old bank file should move to archive. yes merge it to the main branch on github. also im a little lost ... lets run it from the top. ... advising a loan consultant and wealth management advisor on Buy vs. Rent + down-payment market opportunity cost. Ask: 1. Check if Git, R, RStudio ... 2. Create the standard project folder layout ... 3. Create CLAUDE.md with my standing rules ..." | Moved bank files to archive/bank_topic/ (Mac + repo); checked folder layout (all present); updated CLAUDE.md (new topic, approval-before-acting, OLS + LPM only); 00_check_setup.R now checks the 4 course packages; README rewritten for the topic; merged branch into main | CLAUDE.md, README.md, .gitignore, scripts/00_check_setup.R, archive/bank_topic/*, documentation/project_log.md, prompt_log.md |
+| 2026-12-18 | "Yes, pull the Zillow (ZHVI and ZORI at the Metro or ZIP level) and FRED (MORTGAGE30US and SP500) CSVs directly into data/raw/ using an R script. Before you clean or join anything, print a preview of each file right here in the chat: the row count, column names, date range, and first 5 rows so I can inspect the data first." | Wrote scripts/02_download_metro_fred.R (download + look-only preview); chose metro level; Zillow metro ZHVI 895 rows, ZORI 719 rows, MORTGAGE30US 2,908 weeks downloaded and previewed; FRED SP500 download refused from the cloud workspace | scripts/02_download_metro_fred.R, documentation/rent_buy_download_log.csv, data_provenance.md, project_log.md, prompt_log.md |
 ---
 
 ## 8. Open items
