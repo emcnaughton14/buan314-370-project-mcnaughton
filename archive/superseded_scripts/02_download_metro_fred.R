@@ -64,6 +64,13 @@ for (i in seq_len(nrow(sources))) {
   }, error = function(e) { cat("  FAILED:", conditionMessage(e), "\n"); FALSE },
      warning = function(w) { cat("  FAILED:", conditionMessage(w), "\n"); FALSE })
   if (!ok) next                          # NOTHING IS WRITTEN TO data/raw ON A FAILURE
+  # A WEBSITE CAN SEND BACK A WEB PAGE (E.G. A "VERIFY YOUR BROWSER" PAGE)
+  # INSTEAD OF DATA. ONLY A FILE THAT STARTS LIKE A CSV IS KEPT.
+  first_line <- readLines(tmp, n = 1, warn = FALSE)
+  if (length(first_line) == 0 || str_detect(first_line, "^\\s*<")) {
+    cat("  FAILED: THE SITE SENT A WEB PAGE, NOT A CSV. NOTHING SAVED.\n")
+    next
+  }
   file.copy(tmp, dest)                   # ONLY A COMPLETE DOWNLOAD GOES INTO data/raw
   dl_log <- dl_log |>
     filter(file != sources$file[i]) |>

@@ -60,3 +60,21 @@ Processed file today: `data/processed/bank_quarter_fdic.csv` (moved from `data/`
 | in_zillow_zori | County appears in the Zillow ZORI file | TRUE/FALSE | | | built by script |
 | in_acs | County appears in ACS 2020-2024 | TRUE/FALSE | | | built by script |
 
+## Buy vs. Rent metro panel: `data/processed/metro_month_panel.csv` (from 2026-12-18)
+
+100,815 rows x 11 columns. One row = one metro (Zillow metro, RegionType "msa") in one month, 2015-01 to 2026-11. Definitions from the Zillow Research data page (https://www.zillow.com/research/data/) and the FRED series page.
+
+| Name | Label | Type | Units | From | Transformation |
+|---|---|---|---|---|---|
+| RegionID | Zillow's metro ID | number | | Zillow files | none (join key with date) |
+| SizeRank | Zillow's size rank of the metro (0 = United States) | number | rank | Zillow ZHVI file | none. UNDOCUMENTED on the data page beyond its name |
+| RegionName | Metro name, e.g. "New York, NY" | text | | Zillow ZHVI file | none |
+| StateName | State of the metro's principal city | text | | Zillow ZHVI file | none |
+| date | Month, as Zillow labels it (last day of the month) | date | | Zillow column name | wide -> long |
+| year | Calendar year of date | number | year | date | year(date) |
+| zhvi | Zillow Home Value Index, all homes (single-family + condo), middle tier (33rd-67th percentile), smoothed, seasonally adjusted | number | US dollars | Metro ZHVI file | none |
+| zori | Zillow Observed Rent Index, all homes plus multifamily, smoothed | number | US dollars per month | Metro ZORI file | none |
+| mortgage30_rate | 30-Year Fixed Rate Mortgage Average in the United States (Freddie Mac PMMS), national | number | percent | FRED MORTGAGE30US | median of that month's weekly values |
+| mortgage30_weeks | Weeks behind mortgage30_rate | number | weeks | FRED MORTGAGE30US | count of non-missing weeks in the month |
+| spx_close | S&P 500 index level at month end (price only, no dividends) | number | index points | Stooq ^SPX monthly | none; empty until the file is in |
+

@@ -1,0 +1,19 @@
+check,rows_or_metros,unit
+"Duplicate (RegionID, date) keys",0,keys
+ZHVI missing,284,rows
+ZORI missing,46628,rows
+S&P 500 missing (file not in yet),100815,rows
+ZHVI zero or negative,0,rows
+ZORI zero or negative,0,rows
+Mortgage rate outside 0-20%,0,rows
+ZHVI month-to-month change over +/-5%,1,rows
+ZORI month-to-month change over +/-5%,97,rows
+Price-to-rent ratio under 5 (value < 5 years of rent),0,rows
+Price-to-rent ratio over 40,0,rows
+Metros with no ZORI at all,0,metros
+Metros with ZORI in all 143 months,203,metros
+Metros whose ZORI starts after 2015-01,497,metros
+Metros with a gap inside their ZORI series,131,metros
+Metros with a gap inside their ZHVI series,10,metros
+Rows where a 5-year target could be computed (before S&P 500),22160,rows
+Metros with at least one such row,331,metros
