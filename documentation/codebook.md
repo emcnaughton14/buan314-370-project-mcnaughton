@@ -28,3 +28,35 @@ Processed file today: `data/processed/bank_quarter_fdic.csv` (moved from `data/`
 | nim_4q_ahead | NIMY of the same bank 4 quarters later | **regression target**, %; 218,710 rows have it |
 | roa_4q_ahead | ROA of the same bank 4 quarters later | helper |
 | loss_next4q | 1 if roa_4q_ahead < 0, 0 if >= 0, NA otherwise | **classification target**: 9,879 yes / 208,831 no / 25,905 NA |
+
+## Rent vs buy dataset: `data/processed/county_year_rent_buy.csv` (from 2026-12-18)
+
+87,210 rows x 24 columns. One row = one county in one year, 2000-2026. Census definitions are the table and line titles from the ACS 2024 5-year table shells (https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/documentation/ACS20245YR_Table_Shells.txt). Census negative codes (e.g. -666666666 = estimate not available) are kept as delivered until the cleaning step.
+
+| Name | Label | Type | Units | From | Transformation |
+|---|---|---|---|---|---|
+| county_fips | County code (2-digit state + 3-digit county) | text | | Zillow StateCodeFIPS + MunicipalCodeFIPS; ACS GEO_ID last 5 digits | padded with zeros |
+| state_fips | State code | text | | first 2 digits of county_fips | |
+| state | State abbreviation | text | | Census Geos file STUSAB; Zillow State where Census has no such county (8 old CT counties) | upper case |
+| year | Calendar year | integer | year | | 2000-2026 |
+| census_name | County name as Census writes it, e.g. "San Diego County, California" | text | | Geos20245YR.txt NAME | none |
+| zillow_county_name | County name as Zillow writes it | text | | Zillow RegionName | none |
+| metro | Metro area Zillow assigns the county to | text | | Zillow Metro | none |
+| zhvi | Zillow Home Value Index, all homes (single-family + condo), middle tier, smoothed, seasonally adjusted | number | US dollars | Zillow ZHVI county file | median of the year's non-missing months |
+| zhvi_months | Months behind zhvi | integer | months | | count of non-missing months (0-12) |
+| zori | Zillow Observed Rent Index, all homes plus multifamily, smoothed | number | US dollars per month | Zillow ZORI county file | median of the year's non-missing months |
+| zori_months | Months behind zori | integer | months | | count of non-missing months (0-12) |
+| mortgage30_rate | 30-Year Fixed Rate Mortgage Average in the United States (Freddie Mac PMMS), national | number | percent | FRED MORTGAGE30US | median of the year's weekly values |
+| mortgage30_weeks | Weeks behind mortgage30_rate | integer | weeks | | count of non-missing weeks |
+| acs_median_gross_rent | B25064_001 "Median gross rent", universe: renter-occupied housing units paying cash rent | number | US dollars per month | ACS 2020-2024 5-year | none |
+| acs_median_home_value | B25077_001 "Median value (dollars)", universe: owner-occupied housing units | number | US dollars | ACS 2020-2024 5-year | none |
+| acs_median_household_income | B19013_001 "Median household income in the past 12 months (in 2024 inflation-adjusted dollars)", universe: households | number | 2024 US dollars per year | ACS 2020-2024 5-year | none |
+| acs_median_re_taxes_paid | B25103_001 "Mortgage Status by Median Real Estate Taxes Paid (Dollars)", Total, universe: owner-occupied housing units | number | US dollars per year | ACS 2020-2024 5-year | none |
+| acs_population | B01003_001 "Total Population" | number | people | ACS 2020-2024 5-year | none |
+| acs_occupied_units | B25003_001 "Tenure", Total, universe: occupied housing units | number | housing units | ACS 2020-2024 5-year | none |
+| acs_owner_occupied | B25003_002 "Owner occupied" | number | housing units | ACS 2020-2024 5-year | none |
+| acs_renter_occupied | B25003_003 "Renter occupied" | number | housing units | ACS 2020-2024 5-year | none |
+| in_zillow_zhvi | County appears in the Zillow ZHVI file | TRUE/FALSE | | | built by script |
+| in_zillow_zori | County appears in the Zillow ZORI file | TRUE/FALSE | | | built by script |
+| in_acs | County appears in ACS 2020-2024 | TRUE/FALSE | | | built by script |
+

@@ -1,0 +1,11 @@
+file,url,downloaded_on,bytes
+County_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv,https://files.zillowstatic.com/research/public_csvs/zhvi/County_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv,2026-12-18,13660196
+County_zori_uc_sfrcondomfr_sm_month.csv,https://files.zillowstatic.com/research/public_csvs/zori/County_zori_uc_sfrcondomfr_sm_month.csv,2026-12-18,1985224
+fred_MORTGAGE30US.csv,https://fred.stlouisfed.org/graph/fredgraph.csv?id=MORTGAGE30US,2026-12-18,47123
+acsdt5y2024-b25064.dat,https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/acsdt5y2024-b25064.dat,2026-12-18,17272062
+acsdt5y2024-b25077.dat,https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/acsdt5y2024-b25077.dat,2026-12-18,18496426
+acsdt5y2024-b19013.dat,https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/acsdt5y2024-b19013.dat,2026-12-18,17917916
+acsdt5y2024-b25103.dat,https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/acsdt5y2024-b25103.dat,2026-12-18,15291783
+acsdt5y2024-b01003.dat,https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/acsdt5y2024-b01003.dat,2026-12-18,18313708
+acsdt5y2024-b25003.dat,https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/acsdt5y2024-b25003.dat,2026-12-18,26901770
+Geos20245YR.txt,https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/documentation/Geos20245YR.txt,2026-12-18,90707242
