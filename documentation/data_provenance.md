@@ -2,6 +2,37 @@
 
 _Kept in step with `documentation/project_log.md`._
 
+## Rent vs buy project sources (from 2026-12-18)
+
+All downloaded by `scripts/01_build_rent_buy_dataset.R` on 2026-12-18 (cloud test run); download dates and sizes are logged in `documentation/rent_buy_download_log.csv`. License and citation wording for Zillow and Freddie Mac is **still to be quoted from their pages** (Part 4 to do); it is not filled in here from memory.
+
+| Source | Publisher | Address | Version / coverage | File in data/raw | SHA-256 (2026-12-18) |
+|---|---|---|---|---|---|
+| Zillow Home Value Index (ZHVI), county, all homes, middle tier, smoothed, seasonally adjusted | Zillow Research | https://www.zillow.com/research/data/ ; file https://files.zillowstatic.com/research/public_csvs/zhvi/County_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv | 3,107 counties, monthly 2000-03 to 2026-11 | County_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv (13,660,196 bytes) | 9cfdcfab...44f50a |
+| Zillow Observed Rent Index (ZORI), county, all homes plus multifamily, smoothed | Zillow Research | https://www.zillow.com/research/data/ ; file https://files.zillowstatic.com/research/public_csvs/zori/County_zori_uc_sfrcondomfr_sm_month.csv | 1,311 counties, monthly 2015-01 to 2026-11 | County_zori_uc_sfrcondomfr_sm_month.csv (1,985,224 bytes) | 18935448...8d6a74 |
+| 30-Year Fixed Rate Mortgage Average in the United States (MORTGAGE30US) | Freddie Mac Primary Mortgage Market Survey, hosted by FRED, Federal Reserve Bank of St. Louis | https://fred.stlouisfed.org/series/MORTGAGE30US ; file https://fred.stlouisfed.org/graph/fredgraph.csv?id=MORTGAGE30US | weekly, 1971-04-02 to 2026-12-17 (2,908 weeks) | fred_MORTGAGE30US.csv (47,123 bytes) | 765aa0c3...52367e |
+| American Community Survey 5-year estimates 2020-2024, table-based summary file: B25064, B25077, B19013, B25103, B01003, B25003 | US Census Bureau | https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/ | 3,222 counties (50 states, DC, Puerto Rico); 2025 5-year not yet posted on 2026-12-18 | acsdt5y2024-b25064.dat, -b25077.dat, -b19013.dat, -b25103.dat, -b01003.dat, -b25003.dat | full list below |
+| ACS 2024 5-year geography file (place names) | US Census Bureau | https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/documentation/Geos20245YR.txt | all ACS geographies | Geos20245YR.txt (90,707,242 bytes) | b87a1d1a...aea344 |
+
+Full SHA-256 checksums (2026-12-18):
+```
+9cfdcfabc33f7d1ae6398a6936ba3a88ba4016a763f754740de17e2f5644f50a  County_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv
+1893544850d44ddff8090ea9433740e634a842eda3f899e07e6a83048c8d6a74  County_zori_uc_sfrcondomfr_sm_month.csv
+765aa0c382ada4a3380f09f05ad29e98986a184686471d06969180382152367e  fred_MORTGAGE30US.csv
+b36e6dc1fcef36b8b307d31b37517b64c80d8b9c70d48c9b1894242860f42eb0  acsdt5y2024-b25064.dat
+89eb2153764a2330b23959d8bbc29b3a8f3016f087b990f2a8ea0d5096d9a816  acsdt5y2024-b25077.dat
+b25a176b0e6c339b6f3a2a0d3d8446bf06f5f080b4395993ec9a8313efb1c229  acsdt5y2024-b19013.dat
+ba3a7cd0955d1d94d8e34632ba9e5e41780a97d4820fa7c534d23da7dfe2e1c8  acsdt5y2024-b25103.dat
+38d1a992bb058d184009b10b9b34987279aee575e4323165cfb5706c69b6ca90  acsdt5y2024-b01003.dat
+68e963e1ed60fcf6b0658579cefc6498b7a9eb780b9f3e87fd1b9775c4d4ac6c  acsdt5y2024-b25003.dat
+b87a1d1a4db9f826d0d133d20cbf7d011932f9ec2cfa74eacf8c9cf387aea344  Geos20245YR.txt
+```
+Zillow and FRED files are updated over time, so a later download can have a different checksum; the row counts and checkpoint numbers are the main check.
+
+---
+
+## Bank squeeze project sources (earlier topic, kept for the record)
+
 ### Source 1: FDIC BankFind Suite, financials (Call Report data)
 
 | Field | Record |

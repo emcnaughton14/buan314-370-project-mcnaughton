@@ -13,7 +13,9 @@ Thumbs.db
 .Renviron
 *.pem
 *.key
-# data files over 50 MB stay off GitHub; scripts/01_build_bank_dataset.R re-downloads them
+# data files over 50 MB stay off GitHub; the numbered build scripts re-download them
 data/raw/*.csv
+data/raw/*.dat
+data/raw/*.txt
 data/processed/*.csv
 archive/earlier_topics/data/

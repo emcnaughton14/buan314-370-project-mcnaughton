@@ -15,6 +15,22 @@ Sections:
 
 ---
 
+## 0. Topic change 2026-12-18: should you rent or buy? (US counties)
+
+On 2026-12-18 the student moved the project from the bank squeeze topic to **housing affordability: rent vs buy by US county**. The bank sections below are kept as the record of that loop (the course asks for every loop back from Part 2). Bank files stay in the repo until the student decides whether to move them to `archive/`.
+
+Student's plan (2026-12-18, own words summarized): compare renting vs buying with full amortization over 3, 5, 7, 10, 15 and 30 years; down payment 20%, 50% or cash; credit scores 620 / 700 / 800 plus a low-income case; sensitivity to the year the loan was taken over the last 20 years; opportunity cost of investing the down payment and monthly savings in the S&P 500; home price growth over 20 / 15 / 10 / 5 years; all buying and selling costs and insurance included; HOA and maintenance left out; median rent and median home value; breakeven year. **These belong to the analysis; this step builds the dataset only.**
+
+### Dataset build (Part 4), 2026-12-18
+- Script: `scripts/01_build_rent_buy_dataset.R` (tidyverse only). Downloads 10 raw files into `data/raw/` (never overwrites one that is there), logs each download in `documentation/rent_buy_download_log.csv`, writes `data/processed/county_year_rent_buy.csv`.
+- One row = one county in one year, 2000-2026. Zillow values and the mortgage rate are the **median of that year's months (weeks)**, with a count column. ACS 2020-2024 values are one snapshot repeated in every year. Full joins: no county from any source is dropped.
+- Checkpoints (cloud test run, R 4.3.3, 2026-12-18): **87,210 rows x 24 columns**; 3,230 counties x 27 years; 3,107 counties in ZHVI, 1,311 in ZORI, 3,222 in ACS; 1,303 in all three; 60,646 rows with a ZHVI value, 8,634 with a ZORI value. Census "not available" codes (negative values, kept as is): median rent 7 counties, median home value 5, median income 1, median taxes paid 13.
+- Known gaps: Connecticut: Zillow uses the 8 old counties (09001-09015), ACS 2024 uses the 9 planning regions (09110-09190), so the two do not match there. Puerto Rico (78 municipios) and 45 other counties are in ACS only. Zillow ZHVI begins March 2000 and the latest month is November 2026 (2000 has 10 months, 2026 has 11).
+- Not included (decided with reasons in the thread): S&P 500 history (FRED's SP500 series covers only the last 10 years), BEA Regional Price Parities (state and metro only, not county), home insurance and rates by credit score (no official county source). The student's uploaded `cost_of_living_index.csv` (kultranz.com, 50 metros) was not used: not an official source.
+- Status: waiting for the student to run the script in RStudio and give the go-ahead.
+
+---
+
 ## 1. Status by course part
 
 | Part | What the course asks | Status (2026-12-07) | Evidence / file |
@@ -228,6 +244,7 @@ Entries before 2026-12-07 are *(reconstructed)* from chat history. Earlier topic
 | 2026-12-10 | "ok sounds good lets move onto next step and how many more steps do we have" | Started Part 5: wrote read-only audit script (Prompt 5.1); listed remaining parts | scripts/02_audit_data.R, README.md |
 | 2026-12-10 | "ok done" (ran 02_audit_data.R) | Read audit: 0 duplicate IDs, 15 checks; wrote cleaning plan with options, counts and blank "My decision" column (Prompt 5.2) | documentation/data_audit.md, output/tables/audit_*.csv, documentation/cleaning_plan.md |
 
+| 2026-12-18 | "yes start building it. and also are you already connected to github? becasue i think i connected you yesterday" (rent vs buy plan agreed in chat) | Wrote and test-ran scripts/01_build_rent_buy_dataset.R (Zillow ZHVI/ZORI, FRED MORTGAGE30US, ACS 2020-2024): 87,210 county-years x 24 columns; confirmed GitHub access; R installed in the cloud workspace with OK | scripts/01_build_rent_buy_dataset.R, .gitignore, documentation/* |
 ---
 
 ## 8. Open items
@@ -240,3 +257,4 @@ Entries before 2026-12-07 are *(reconstructed)* from chat history. Earlier topic
 6. Decide whether FRED rates and HMDA jumbo share are still needed.
 7. Part 3 done 2026-12-10. Duplicate download `archive/duplicates/bank_quarter_fdic (3).csv` (identical checksum) can be deleted when the student is ready.
 8. Update your R code: the bank file now lives at `data/processed/bank_quarter_fdic.csv`.
+9. Rent vs buy (2026-12-18): student runs `scripts/01_build_rent_buy_dataset.R` on the Mac; decide whether bank files move to `archive/`; Zillow and Freddie Mac license terms still to be quoted for provenance; S&P 500 source for 20 years still open.
