@@ -1,6 +1,6 @@
 # Cleaning and feature-engineering plan (Step 3, proposed)
 
-_Written 2026-12-18 from `documentation/data_audit.md` (made by `scripts/02_audit_data.R`). **Nothing has been changed yet.** Fill in "My decision" for each row; a cleaning script will be written only after that._
+_Written 2026-12-18 from `documentation/data_audit.md` (made by `scripts/01a_audit_data.R`). **Nothing has been changed yet.** Fill in "My decision" for each row; a cleaning script will be written only after that._
 
 File: `data/processed/metro_month_panel.csv`: 100,815 rows (705 metros x 143 months, 2015-01 to 2026-11), 11 columns. The S&P 500 column is empty until the Stooq file is in.
 
@@ -47,3 +47,10 @@ Purchase month t, holding period 5 years (60 months), 20% down, 30-year fixed lo
 | 19 | Who invests the monthly difference | Owning can cost more or less than renting in a month | Both sides invest their monthly savings (as described above) | Only the renter invests | Option 1 (fair to both) | all target rows | |
 
 **Leakage note for the models:** both targets use prices from 5 years later. The predictors in the regressions must be values known in month t only (price, rent, rate, price-to-rent, past growth), never zhvi(t+60) or later rents.
+
+## Student's decisions (2026-12-18), as written
+
+"1 → Option B: Drop rows missing zhvi or zori (you can't calculate Buy vs. Rent without both). 2 → Option A: Keep 2022–2026 rows in the processed dataset so you can still chart recent mortgage rate and rent trends in EDA, and filter to the ~37,000 complete 5-year rows when running models. 3 → Option A: Keep high-cost metros like San Jose and San Francisco as-is ... 4 → Option A: Use the full, realistic 5-year Buy vs. Rent + S&P 500 opportunity cost formula with Claude's default assumptions (20% down, 30-yr fixed, 1.1% property tax, 1% maintenance, 6% selling cost, 3% buyer closing cost)."
+
+How they were applied in `scripts/02_clean_data.R`: rows missing zhvi or zori dropped (46,637 rows; 54,178 left); 2022-2026 rows kept with NA targets; no capping; the 5-year formula above with those assumptions. Notes: these four decisions are numbered differently from the 19 rows above, so rows not covered (2, 4, 6, 7, 9, 10, 12, 13, 18, 19) were applied as recommended only where the formula needs them (monthly median rate, price-only S&P 500, 5-year horizon, both sides invest savings) and nothing else was added; insurance is not in the formula (not in the decision); maintenance is now included at 1% (earlier left out); tax and maintenance are a % of the purchase price; the assumption values were the student's, not proposed in this plan, and still need cited sources.
+

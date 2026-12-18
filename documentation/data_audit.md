@@ -1,6 +1,6 @@
 # Data audit: metro_month_panel.csv (read-only)
 
-_Made by `scripts/02_audit_data.R` on 2026-12-18. Nothing in the data was changed._
+_Made by `scripts/01a_audit_data.R` on 2026-12-18. Nothing in the data was changed._
 
 File: `data/processed/metro_month_panel.csv`: 100,815 rows x 11 columns; 705 metros x 143 months (2015-01-31 to 2026-11-30). One row = one metro in one month.
 

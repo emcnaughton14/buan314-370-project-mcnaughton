@@ -1,5 +1,5 @@
 # =============================================================================
-# scripts/02_audit_data.R
+# scripts/01a_audit_data.R
 # READ-ONLY AUDIT OF data/processed/metro_month_panel.csv (STEP 3)
 #
 # DESCRIBES EVERY COLUMN AND COUNTS POSSIBLE PROBLEMS. NOTHING IN THE DATA IS
@@ -9,7 +9,7 @@
 #         documentation/data_audit.md
 #
 # HOW TO RUN, FROM THE TERMINAL IN THE PROJECT FOLDER:
-#   Rscript scripts/02_audit_data.R
+#   Rscript scripts/01a_audit_data.R
 # =============================================================================
 
 library(tidyverse)
@@ -108,7 +108,7 @@ prob_md <- problems |>
 writeLines(c(
   "# Data audit: metro_month_panel.csv (read-only)",
   "",
-  paste0("_Made by `scripts/02_audit_data.R` on ", Sys.Date(), ". Nothing in the data was changed._"),
+  paste0("_Made by `scripts/01a_audit_data.R` on ", Sys.Date(), ". Nothing in the data was changed._"),
   "",
   paste0("File: `data/processed/metro_month_panel.csv`: ", format(nrow(panel), big.mark = ","), " rows x ",
          ncol(panel), " columns; ", n_distinct(panel$RegionID), " metros x ", n_distinct(panel$date),
