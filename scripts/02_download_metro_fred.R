@@ -8,7 +8,7 @@
 #        - ZILLOW HOME VALUE INDEX (ZHVI), METRO LEVEL, MONTHLY
 #        - ZILLOW OBSERVED RENT INDEX (ZORI), METRO LEVEL, MONTHLY
 #        - FRED MORTGAGE30US (FREDDIE MAC 30-YEAR FIXED MORTGAGE RATE), WEEKLY
-#        - FRED SP500 (S&P 500 INDEX LEVEL), DAILY
+#        - S&P 500 INDEX (^SPX), MONTHLY, FROM STOOQ (FRED ONLY HAS ABOUT 10 YEARS)
 #   2. PRINTS A PREVIEW OF EACH FILE: ROW COUNT, COLUMN NAMES, DATE RANGE,
 #      FIRST 5 ROWS.
 #
@@ -17,12 +17,14 @@
 # SOURCES
 #   ZILLOW RESEARCH DATA PAGE:  https://www.zillow.com/research/data/
 #   FRED MORTGAGE30US:          https://fred.stlouisfed.org/series/MORTGAGE30US
-#   FRED SP500:                 https://fred.stlouisfed.org/series/SP500
+#   STOOQ S&P 500 (^SPX):       https://stooq.com/q/d/?s=^spx  (MARKET DATA SITE,
+#                               NOT A GOVERNMENT SOURCE; CHOSEN BY THE STUDENT 2026-12-18)
 #
 # HOW TO RUN (RSTUDIO ON YOUR MAC)
 #   1. SESSION > SET WORKING DIRECTORY > CHOOSE DIRECTORY... > PICK
 #      ~/Documents/buan314 (THE PROJECT FOLDER, NOT scripts/)
 #   2. OPEN THIS FILE AND CLICK "SOURCE". ABOUT 6 MB, UNDER A MINUTE.
+#   OR FROM THE TERMINAL, IN THE PROJECT FOLDER:  Rscript scripts/02_download_metro_fred.R
 #   PACKAGES: tidyverse ONLY.
 # =============================================================================
 
@@ -38,7 +40,7 @@ sources <- tribble(
   "Metro_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv", paste0(zillow, "zhvi/Metro_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv"),
   "Metro_zori_uc_sfrcondomfr_sm_month.csv",                paste0(zillow, "zori/Metro_zori_uc_sfrcondomfr_sm_month.csv"),
   "fred_MORTGAGE30US.csv",                                 "https://fred.stlouisfed.org/graph/fredgraph.csv?id=MORTGAGE30US",
-  "fred_SP500.csv",                                        "https://fred.stlouisfed.org/graph/fredgraph.csv?id=SP500"
+  "stooq_spx_monthly.csv",                                 "https://stooq.com/q/d/l/?s=^spx&i=m"
 )
 
 # ---- 2. DOWNLOAD ANY FILE THAT IS NOT ALREADY IN data/raw -------------------
@@ -106,4 +108,17 @@ preview_fred <- function(file) {
 preview_zillow("Metro_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv")
 preview_zillow("Metro_zori_uc_sfrcondomfr_sm_month.csv")
 preview_fred("fred_MORTGAGE30US.csv")
-preview_fred("fred_SP500.csv")
+# S&P 500 FROM STOOQ: COLUMNS Date, Open, High, Low, Close (AND Volume)
+spx_path <- "data/raw/stooq_spx_monthly.csv"
+if (file.exists(spx_path)) {
+  spx <- read_csv(spx_path, show_col_types = FALSE)
+  cat("\n===== stooq_spx_monthly.csv =====\n")
+  cat("ROWS:", nrow(spx), "  COLUMNS:", ncol(spx), "\n")
+  cat("COLUMN NAMES:", paste(names(spx), collapse = ", "), "\n")
+  if ("Date" %in% names(spx)) {
+    cat("DATE RANGE:", as.character(min(spx$Date)), "TO", as.character(max(spx$Date)), "\n")
+    cat("ROWS FROM 2015-01 ON:", sum(spx$Date >= as.Date("2015-01-01")), "\n")
+  }
+  cat("FIRST 5 ROWS:\n"); print(head(spx, 5))
+  cat("LAST 5 ROWS:\n");  print(tail(spx, 5))
+} else cat("\nMISSING: stooq_spx_monthly.csv (DOWNLOAD FAILED OR NOT YET RUN)\n")
