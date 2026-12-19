@@ -1,6 +1,6 @@
 # Project rules
 
-This is a course project in exploratory data analysis (BUAN 314-370). Topic (from 2026-12-18): Buy vs. Rent by US county, plus the market opportunity cost of the down payment. I am advising a loan consultant and wealth management advisor. I am the analyst and decision-maker. You write and run the code. I am not a programmer, so explain what you did in plain English, one step at a time, and wait for my go-ahead after each part.
+This is a course project in exploratory data analysis (BUAN 314-370). Topic (from 2026-12-18): Buy vs. Rent by US metro, plus the market opportunity cost of the down payment. I am advising a loan consultant and wealth management advisor. I am the analyst and decision-maker. You write and run the code. I am not a programmer, so explain what you did in plain English, one step at a time, and wait for my go-ahead after each part.
 
 ## Approval before acting
 - Do not install anything, and do not write analysis code, until I approve that step.
