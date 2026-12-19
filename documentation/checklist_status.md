@@ -19,7 +19,7 @@ History: 2026-12-19 audit 6 done / 12 partly / 4 missing -> after Claude's fixes
 9. **Codebook (done 2026-12-19):** `SizeRank` now has your label in `documentation/codebook.md` ("Metro size rank (1 = largest metro)"), checked against the metro ordering in the data (1 = New York, 2 = Los Angeles, 3 = Chicago). 0 UNDOCUMENTED remain in the codebook. Zillow itself still does not define SizeRank on the pages checked.
 10. **Commits (partly):** commits on main come from 3 days (Dec 10, 18, 19). History cannot be rewritten; keep committing as you finish the items above.
 11. **Wording flag (your call):** your problem statements say "705 US metro areas"; 705 is the full panel, but the 5-year outcomes and models cover 331 metros. Left as you wrote it.
-12. **Overleaf:** upload the new `report/static/overleaf_package.zip` so your Overleaf copy has the problem statements and equations.
+12. **Overleaf (ready to upload, checked 2026-12-19 after PR #29):** `report/static/overleaf_package.zip` (20 files) matches the current `report/static/` files byte for byte, and its 9 figures match `output/figures/`. Upload it to Overleaf and compile. The PDF number audit (item 19) is still yours.
 
 ## All 22 items
 
