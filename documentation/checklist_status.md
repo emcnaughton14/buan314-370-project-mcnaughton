@@ -1,14 +1,14 @@
 # Course checklist status
 
-_Running record of the 22 items on the course checklist, checked against the GitHub repository. Updated after each task. Last update: 2026-12-19 (after Claude's fixes, PR for branch `claude/project-thread-5grqds`)._
+_Running record of the 22 items on the course checklist, checked against the GitHub repository. Updated after each task. Last update: 2026-12-19 (provenance items 3-6 and 9 settled from repository records, branch `claude/project-thread-1j5iqe`)._
 
-**Tally: 11 done, 7 partly done, 4 missing.**
+**Tally: 11 done, 8 partly done, 3 missing.**
 
-History: 2026-12-19 audit 6 done / 12 partly / 4 missing -> after Claude's fixes 11 / 7 / 4.
+History: 2026-12-19 audit 6 done / 12 partly / 4 missing -> after Claude's fixes 11 / 7 / 4 -> provenance items settled 11 / 8 / 3.
 
 ## Still to do (yours: needs your own words or your own action)
 
-1. **Provenance (missing):** settle the 9 UNVERIFIED items listed at the bottom of `documentation/data_provenance.md` (Zillow license and citation, ZHVI and ZORI first months, Zillow missing months, FRED missing weeks, Shiller license, citation and end date).
+1. **Provenance (partly):** 4 UNVERIFIED items are yours (Zillow license and citation, Shiller license and citation), plus 3 partial checks outside the window the project uses (Zillow gaps before 2015 and in unused metros, FRED skipped weeks 1971-2026, Shiller values before 2015 and whether Dec 2026 is partial). List and where to look: bottom of `documentation/data_provenance.md`.
 2. **Postmortem (missing):** fill in `documentation/postmortem.md`: 15 tasks rated with evidence, 6 answers. Evidence is ready in `documentation/postmortem_evidence.md`.
 3. **Presentation (missing):** record the 18-22 minute talk (slides and camera both visible, ends with the postmortem), check the link works when signed out, and put the link in README.md.
 4. **Slides PDF (missing):** save the slides as a PDF in `presentation/`, with the prototyped figures. Draft outline: `presentation/storyboard.md`.
@@ -28,7 +28,7 @@ History: 2026-12-19 audit 6 done / 12 partly / 4 missing -> after Claude's fixes
 | 1 | Three problem statements in README and both reports | Done (see flag 11) | README.md; report/static/buy_vs_rent_report.tex section 2; docs/index.html "Problem statements" |
 | 2 | Viability scorecard, no fails | Partly (verdict) | documentation/proposal.md |
 | 3 | ~500+ obs, 3+ numeric, 2+ categorical | Done | 22,160 model rows; proposal.md |
-| 4 | Provenance, nothing UNVERIFIED | Missing (9 items) | documentation/data_provenance.md |
+| 4 | Provenance, nothing UNVERIFIED | Partly (4 items + 3 partial) | documentation/data_provenance.md |
 | 5 | Raw data untouched or download script | Done | scripts/00_download_raw_data.R, 01_collect_and_join.R; Shiller manual steps in README |
 | 6 | Codebook, nothing UNDOCUMENTED | Partly (SizeRank) | documentation/codebook.md |
 | 7 | Wrangling log adds up; validation passes | Done | documentation/wrangling_log.md; output/tables/validation_results.csv (18/18) |
