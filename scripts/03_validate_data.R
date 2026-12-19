@@ -45,10 +45,10 @@ test("Mortgage rate between 0% and 20%",
      paste(min(clean$mortgage30_rate), "to", max(clean$mortgage30_rate)))
 test("Monthly payment above 0", all(clean$monthly_pi_payment > 0, na.rm = TRUE),
      paste("min", round(min(clean$monthly_pi_payment, na.rm = TRUE))))
-test("S&P 500 present", any(!is.na(clean$spx_close)),
-     paste(sum(!is.na(clean$spx_close)), "rows with a value"))
-test("S&P 500 above 0 where present", all(clean$spx_close > 0, na.rm = TRUE),
-     paste(sum(clean$spx_close <= 0, na.rm = TRUE), "rows at or below 0"))
+test("S&P 500 present", any(!is.na(clean$spx_price)),
+     paste(sum(!is.na(clean$spx_price)), "rows with a value"))
+test("S&P 500 above 0 where present", all(clean$spx_price > 0, na.rm = TRUE),
+     paste(sum(clean$spx_price <= 0, na.rm = TRUE), "rows at or below 0"))
 test("No target after 2021-11 (5 years ahead not observed)",
      !any(clean$target_inputs_complete & clean$date > last_target_month),
      paste(sum(clean$target_inputs_complete & clean$date > last_target_month), "rows"))

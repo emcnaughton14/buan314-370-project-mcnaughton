@@ -20,7 +20,7 @@
 #   RENTER: INVESTS DOWN + CLOSING IN THE S&P 500 AT t, AND INVESTS THE
 #           DIFFERENCE IN MONTHS WHEN OWNING COSTS MORE.
 #   BUYER:  INVESTS THE SAVING IN MONTHS WHEN RENT COSTS MORE.
-#   MONEY INVESTED IN MONTH m GROWS BY spx_close(t+60) / spx_close(t+m).
+#   MONEY INVESTED IN MONTH m GROWS BY spx_price(t+60) / spx_price(t+m).
 #   BUYER WEALTH  = zhvi(t+60) x (1 - 6%) - LOAN BALANCE AFTER 60 PAYMENTS
 #                   + BUYER'S INVESTMENTS
 #   RENTER WEALTH = RENTER'S INVESTMENTS
@@ -62,15 +62,15 @@ p <- panel |>
     price_to_rent = zhvi / (12 * zori),   # HOME VALUE / ONE YEAR OF RENT (PREDICTOR)
     owner_monthly_cost = monthly_pi_payment + (tax_pct + maint_pct) * price / 12,
     zhvi_t60   = lead(zhvi, hold_months),
-    spx_t      = spx_close,
-    spx_t60    = lead(spx_close, hold_months),
+    spx_t      = spx_price,
+    spx_t60    = lead(spx_price, hold_months),
     loan_balance_t60 = loan * (1 + r)^hold_months -
                        monthly_pi_payment * ((1 + r)^hold_months - 1) / r
   )
 
 renter_inv <- numeric(nrow(p)); buyer_inv <- numeric(nrow(p)); inputs_ok <- rep(TRUE, nrow(p))
 for (m in 0:(hold_months - 1)) {
-  step <- p |> mutate(rent_m = lead(zori, m), spx_m = lead(spx_close, m)) |> ungroup()
+  step <- p |> mutate(rent_m = lead(zori, m), spx_m = lead(spx_price, m)) |> ungroup()
   diff <- step$owner_monthly_cost - step$rent_m        # > 0: OWNING COSTS MORE THIS MONTH
   growth <- step$spx_t60 / step$spx_m
   renter_inv <- renter_inv + pmax(diff, 0) * growth
@@ -88,7 +88,7 @@ p <- p |> ungroup() |>
     net_buy_advantage_dollars = buyer_wealth_t60 - renter_wealth_t60,
     buy_beats_rent = if_else(net_buy_advantage_dollars > 0, 1L, 0L)   # NA STAYS NA
   ) |>
-  select(RegionID:spx_close, price_to_rent, monthly_pi_payment, owner_monthly_cost,
+  select(RegionID:spx_price, price_to_rent, monthly_pi_payment, owner_monthly_cost,
          target_inputs_complete, buyer_wealth_t60, renter_wealth_t60,
          net_buy_advantage_dollars, buy_beats_rent)
 
@@ -109,6 +109,6 @@ cat("ROWS:", nrow(clean), "  COLUMNS:", ncol(clean), "  METROS:", n_distinct(cle
 cat("ROWS 2022-2026 KEPT (NO TARGET POSSIBLE):", sum(clean$date > as.Date("2021-11-30")), "\n")
 cat("ROWS WITH A TARGET:", sum(clean$target_inputs_complete), "  IN",
     n_distinct(clean$RegionID[clean$target_inputs_complete]), "METROS\n")
-if (sum(!is.na(clean$spx_close)) == 0)
+if (sum(!is.na(clean$spx_price)) == 0)
   cat("NOTE: NO S&P 500 VALUES YET, SO NO TARGET CAN BE COMPUTED. RE-RUN AFTER THE S&P 500 FILE IS IN data/raw.\n")
 cat("SAVED: data/processed/metro_month_clean.csv\n")

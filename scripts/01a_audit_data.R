@@ -67,7 +67,7 @@ problems <- tribble(
   "Duplicate (RegionID, date) keys", panel |> count(RegionID, date) |> filter(n > 1) |> nrow(), "keys",
   "ZHVI missing", sum(is.na(panel$zhvi)), "rows",
   "ZORI missing", sum(is.na(panel$zori)), "rows",
-  "S&P 500 missing (file not in yet)", sum(is.na(panel$spx_close)), "rows",
+  "S&P 500 missing (file not in yet)", sum(is.na(panel$spx_price)), "rows",
   "ZHVI zero or negative", sum(panel$zhvi <= 0, na.rm = TRUE), "rows",
   "ZORI zero or negative", sum(panel$zori <= 0, na.rm = TRUE), "rows",
   "Mortgage rate outside 0-20%", sum(panel$mortgage30_rate < 0 | panel$mortgage30_rate > 20, na.rm = TRUE), "rows",

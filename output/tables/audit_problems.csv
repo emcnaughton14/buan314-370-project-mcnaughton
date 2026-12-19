@@ -2,7 +2,7 @@ check,rows_or_metros,unit
 "Duplicate (RegionID, date) keys",0,keys
 ZHVI missing,284,rows
 ZORI missing,46628,rows
-S&P 500 missing (file not in yet),100815,rows
+S&P 500 missing (file not in yet),0,rows
 ZHVI zero or negative,0,rows
 ZORI zero or negative,0,rows
 Mortgage rate outside 0-20%,0,rows

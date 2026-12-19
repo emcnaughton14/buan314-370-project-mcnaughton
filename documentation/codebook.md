@@ -76,7 +76,7 @@ Processed file today: `data/processed/bank_quarter_fdic.csv` (moved from `data/`
 | zori | Zillow Observed Rent Index, all homes plus multifamily, smoothed | number | US dollars per month | Metro ZORI file | none |
 | mortgage30_rate | 30-Year Fixed Rate Mortgage Average in the United States (Freddie Mac PMMS), national | number | percent | FRED MORTGAGE30US | median of that month's weekly values |
 | mortgage30_weeks | Weeks behind mortgage30_rate | number | weeks | FRED MORTGAGE30US | count of non-missing weeks in the month |
-| spx_close | S&P 500 index level at month end (price only, no dividends) | number | index points | Stooq ^SPX monthly | none; empty until the file is in |
+| spx_price | S&P Composite price, monthly average of daily closes (price only, no dividends). Renamed from spx_close 2026-12-19 | number | index points | Shiller ie_data.xls, sheet Data, column P | month parsed from Date (YEAR.MM, e.g. 2026.1 = October) |
 
 ### Added in `data/processed/metro_month_clean.csv` (54,178 rows x 19 columns, from `scripts/02_clean_data.R`)
 
@@ -87,7 +87,7 @@ Same 11 columns as the panel, plus the columns below. Assumptions are the studen
 | price_to_rent | Price-to-rent ratio: home value divided by one year of rent (added 2026-12-19) | number | years of rent | zhvi / (12 x zori) |
 | monthly_pi_payment | Monthly principal and interest on a 30-year fixed loan of 80% of zhvi at mortgage30_rate | number | US dollars per month | loan x r / (1 - (1 + r)^-360), r = rate / 1200 |
 | owner_monthly_cost | Owner's monthly cost | number | US dollars per month | monthly_pi_payment + (1.1% tax + 1% maintenance) x zhvi / 12 |
-| target_inputs_complete | All inputs for the 5-year target are present (zhvi at t and t+60, rate at t, zori in months t..t+59, S&P 500 at t..t+60) | TRUE/FALSE | | built by script |
+| target_inputs_complete | All inputs for the 5-year target are present (zhvi at t and t+60, rate at t, zori in months t..t+59, S&P 500 (spx_price) at t..t+60) | TRUE/FALSE | | built by script |
 | buyer_wealth_t60 | Buyer's wealth 60 months after buying | number | US dollars | zhvi(t+60) x 0.94 - loan balance after 60 payments + buyer's invested monthly savings |
 | renter_wealth_t60 | Renter's wealth 60 months later | number | US dollars | (20% down + 3% closing) x zhvi(t) grown by the S&P 500 + renter's invested monthly savings |
 | net_buy_advantage_dollars | **Regression target**: buyer minus renter wealth after 5 years | number | US dollars | buyer_wealth_t60 - renter_wealth_t60; NA where inputs are incomplete |

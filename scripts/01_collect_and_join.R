@@ -19,8 +19,12 @@
 # SOURCES (FULL DETAIL IN documentation/data_provenance.md)
 #   ZILLOW RESEARCH DATA:  https://www.zillow.com/research/data/
 #   FRED MORTGAGE30US:     https://fred.stlouisfed.org/series/MORTGAGE30US
-#   STOOQ S&P 500 (^SPX):  https://stooq.com/q/d/?s=^spx  (STUDENT'S CHOICE,
-#                          NOT A GOVERNMENT SOURCE)
+#   S&P 500: ROBERT SHILLER (YALE), "U.S. STOCK MARKETS 1871-PRESENT AND CAPE
+#            RATIO" (ie_data.xls), http://www.econ.yale.edu/~shiller/data.htm
+#            DOWNLOADED BY HAND BY THE STUDENT 2026-12-19 AND SAVED AS
+#            data/raw/shiller_ie_data.xls (STOOQ AND YAHOO REFUSED DOWNLOADS).
+#            ACADEMIC DATA, NOT A GOVERNMENT SOURCE. PRICE P = MONTHLY AVERAGE
+#            OF DAILY CLOSES OF THE S&P COMPOSITE.
 #
 # HOW TO RUN, FROM THE TERMINAL IN THE PROJECT FOLDER (~/Documents/buan314):
 #   Rscript scripts/01_collect_and_join.R
@@ -45,7 +49,7 @@ sources <- tribble(
   "Metro_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv", paste0(zillow, "zhvi/Metro_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv"),
   "Metro_zori_uc_sfrcondomfr_sm_month.csv",                paste0(zillow, "zori/Metro_zori_uc_sfrcondomfr_sm_month.csv"),
   "fred_MORTGAGE30US.csv",                                 "https://fred.stlouisfed.org/graph/fredgraph.csv?id=MORTGAGE30US",
-  "stooq_spx_monthly.csv",                                 "https://stooq.com/q/d/l/?s=^spx&i=m"
+  "shiller_ie_data.xls",                                   NA   # MANUAL DOWNLOAD (SEE TOP)
 )
 
 # ---- 2. DOWNLOAD ANY FILE THAT IS NOT ALREADY IN data/raw -------------------
@@ -56,6 +60,7 @@ dl_log <- if (file.exists(log_path)) read_csv(log_path, col_types = cols(.defaul
 for (i in seq_len(nrow(sources))) {
   dest <- file.path("data/raw", sources$file[i])
   if (file.exists(dest)) { cat("ALREADY HAVE:", sources$file[i], "\n"); next }
+  if (is.na(sources$url[i])) { cat("MISSING (MANUAL DOWNLOAD):", sources$file[i], "\n"); next }
   cat("DOWNLOADING:", sources$file[i], "\n")
   tmp <- tempfile(fileext = ".csv")
   ok <- tryCatch({ download.file(sources$url[i], tmp, mode = "wb", quiet = TRUE); TRUE },
@@ -75,7 +80,7 @@ for (i in seq_len(nrow(sources))) {
 write_csv(dl_log, log_path)
 
 # ---- 3. CHECKSUMS OF THE RAW FILES (PROVES WHICH VERSION WAS USED) ----------
-is_csv  <- function(f) !str_detect(readLines(f, n = 1, warn = FALSE)[1], "^\\s*<")
+is_csv  <- function(f) str_ends(f, ".xls") || !str_detect(readLines(f, n = 1, warn = FALSE)[1], "^\\s*<")
 present <- sources$file[file.exists(file.path("data/raw", sources$file))]
 present <- present[map_lgl(file.path("data/raw", present), is_csv)]   # SKIP A SAVED WEB PAGE
 checksums <- tibble(
@@ -110,16 +115,26 @@ rate_m <- read_csv("data/raw/fred_MORTGAGE30US.csv", na = c("", "."), show_col_t
   summarise(mortgage30_rate = median(MORTGAGE30US, na.rm = TRUE),
             mortgage30_weeks = sum(!is.na(MORTGAGE30US)), .groups = "drop")
 
-# ---- 6. S&P 500: MONTHLY CLOSING LEVEL -------------------------------------
-spx_path <- "data/raw/stooq_spx_monthly.csv"
-spx_ok <- file.exists(spx_path) && !str_detect(readLines(spx_path, n = 1, warn = FALSE), "^\\s*<")
+# ---- 6. S&P 500: SHILLER MONTHLY PRICE ------------------------------------
+# SHEET "Data", HEADER ON ROW 8. COLUMN "Date" IS WRITTEN AS YEAR.MONTH, E.G.
+# 2026.01 = JANUARY AND 2026.1 = OCTOBER, SO THE MONTH IS (Date - YEAR) x 100.
+# COLUMN "P" = S&P COMPOSITE PRICE, MONTHLY AVERAGE OF DAILY CLOSES.
+spx_path <- "data/raw/shiller_ie_data.xls"
+spx_ok <- file.exists(spx_path)
 spx_m <- if (spx_ok) {
-  read_csv(spx_path, show_col_types = FALSE) |>
-    transmute(month = floor_date(as.Date(Date), "month"), spx_close = Close)
+  readxl::read_excel(spx_path, sheet = "Data", skip = 7, col_types = "text",
+                       .name_repair = "minimal") |>
+    select(Date, P) |>
+    mutate(Date = suppressWarnings(as.numeric(Date)), P = suppressWarnings(as.numeric(P))) |>
+    filter(!is.na(Date), !is.na(P)) |>
+    transmute(month = make_date(floor(Date), round((Date - floor(Date)) * 100), 1),
+              spx_price = P)
 } else {
-  cat("\nWARNING: NO USABLE S&P 500 FILE YET. spx_close WILL BE NA IN EVERY ROW.\n")
-  tibble(month = as.Date(character()), spx_close = numeric())
+  cat("\nWARNING: NO USABLE S&P 500 FILE YET. spx_price WILL BE NA IN EVERY ROW.\n")
+  tibble(month = as.Date(character()), spx_price = numeric())
 }
+if (spx_ok) cat("\nS&P 500 (SHILLER):", nrow(spx_m), "MONTHS,", format(min(spx_m$month), "%Y-%m"), "TO",
+                format(max(spx_m$month), "%Y-%m"), "  DUPLICATE MONTHS:", sum(duplicated(spx_m$month)), "\n")
 
 # ---- 7. JOIN ---------------------------------------------------------------
 panel <- zhvi |>
@@ -148,5 +163,5 @@ cat("ROWS:", nrow(panel), "  COLUMNS:", ncol(panel), "\n")
 cat("METROS:", n_distinct(panel$RegionID), "  MONTHS:", n_distinct(panel$date),
     "(", format(min(panel$date)), "TO", format(max(panel$date)), ")\n")
 cat("ROWS WITH ZHVI:", sum(!is.na(panel$zhvi)), "  ZORI:", sum(!is.na(panel$zori)),
-    "  RATE:", sum(!is.na(panel$mortgage30_rate)), "  S&P 500:", sum(!is.na(panel$spx_close)), "\n")
+    "  RATE:", sum(!is.na(panel$mortgage30_rate)), "  S&P 500:", sum(!is.na(panel$spx_price)), "\n")
 cat("SAVED: data/processed/metro_month_panel.csv\n")

@@ -15,7 +15,7 @@ All downloaded by `scripts/01_build_rent_buy_dataset.R` on 2026-12-18 (cloud tes
 | Zillow Home Value Index (ZHVI), metro (MSA), all homes, middle tier, smoothed, seasonally adjusted | Zillow Research | https://www.zillow.com/research/data/ ; file https://files.zillowstatic.com/research/public_csvs/zhvi/Metro_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv | 894 metros + US row, monthly 2000-03 to 2026-11 | Metro_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv | ca37a4df...fdf4b8 |
 | Zillow Observed Rent Index (ZORI), metro (MSA), all homes plus multifamily, smoothed | Zillow Research | https://www.zillow.com/research/data/ ; file https://files.zillowstatic.com/research/public_csvs/zori/Metro_zori_uc_sfrcondomfr_sm_month.csv | 718 metros + US row, monthly 2015-01 to 2026-11 | Metro_zori_uc_sfrcondomfr_sm_month.csv | 20f90f32...110b60 |
 | S&P 500 index (SP500) | S&P Dow Jones Indices, hosted by FRED | https://fred.stlouisfed.org/series/SP500 | **not used**: refused from the cloud workspace and FRED carries only about 10 years | - | - |
-| S&P 500 index (^SPX), monthly | Stooq (market data website; student's choice 2026-12-18, not a government source) | https://stooq.com/q/d/l/?s=^spx&i=m | **not in yet**: the site sent a "verify your browser" page to the script; how to get it is pending the student's choice | stooq_spx_monthly.csv | - |
+| S&P 500: "U.S. Stock Markets 1871-Present and CAPE Ratio" (ie_data.xls), monthly | Robert J. Shiller, Yale University (academic data; not a government source). Used because Stooq refused both script and browser ("Access denied") and Yahoo's download is paid | http://www.econ.yale.edu/~shiller/data.htm | 1871-01 to 2026-12 (Dec 2026 partial); file last saved 2026-12-04; column P = monthly average of daily closes; downloaded by hand by the student 2026-12-19 | shiller_ie_data.xls (1,666,560 bytes) | fff20462...78f447 |
 | ACS 2024 5-year geography file (place names) | US Census Bureau | https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/documentation/Geos20245YR.txt | all ACS geographies | Geos20245YR.txt (90,707,242 bytes) | b87a1d1a...aea344 |
 
 Full SHA-256 checksums (2026-12-18):
@@ -32,6 +32,7 @@ ba3a7cd0955d1d94d8e34632ba9e5e41780a97d4820fa7c534d23da7dfe2e1c8  acsdt5y2024-b2
 b87a1d1a4db9f826d0d133d20cbf7d011932f9ec2cfa74eacf8c9cf387aea344  Geos20245YR.txt
 ca37a4df9d503f1e84b6ddbbfbaa5a416b759d8f9e58607a029df8b581fdf4b8  Metro_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv
 20f90f3208765d9dde09a1710dfb2ba5bb885c2fa60c0422cdeedee83f110b60  Metro_zori_uc_sfrcondomfr_sm_month.csv
+fff204626299078fb5ddfa31272739579de493f8e8a68efdf2ebcdc33578f447  shiller_ie_data.xls
 ```
 Since 2026-12-18 `scripts/01_collect_and_join.R` also writes the checksums of the metro panel's raw files to `output/tables/raw_file_checksums.csv` on every run.
 
