@@ -8,8 +8,8 @@ For a loan consultant and wealth management advisor: across 705 US metros and ev
 
 | Deliverable | Link |
 |---|---|
-| Static report (PDF) | [report/buy_vs_rent_report.pdf](report/buy_vs_rent_report.pdf) |
-| Report source for Overleaf | [report/overleaf_package.zip](report/overleaf_package.zip) (upload to Overleaf; holds `buy_vs_rent_report.tex`, tables and figures) |
+| Static report (PDF) | [report/static/buy_vs_rent_report.pdf](report/static/buy_vs_rent_report.pdf) |
+| Report source for Overleaf | [report/static/overleaf_package.zip](report/static/overleaf_package.zip) (upload to Overleaf; holds `buy_vs_rent_report.tex`, tables and figures) |
 | Interactive report (GitHub Pages) | https://emcnaughton14.github.io/buan314-370-project-mcnaughton/ (same file: [docs/index.html](docs/index.html)) |
 | Recorded presentation | [to come] |
 | Slides (PDF) | [to come] `presentation/` |
@@ -37,7 +37,7 @@ Given those five-year return and win-probability estimates, which metros and dow
    ```
    This runs every script below in order, each in a clean environment, and stops with the script's name if one fails. It takes under a minute after the downloads (about 6 MB).
 4. **Check:** the run prints `CHECKS PASSED` (script 01) and `PASSED: 18 FAILED: 0` (script 03). Zillow and FRED update their files over time, so a later download can give slightly different numbers; the checksums of the files we used are in `output/tables/raw_file_checksums.csv` and `documentation/data_provenance.md`.
-5. **Open the results:** the report PDF is `report/buy_vs_rent_report.pdf` (to rebuild it, upload `report/overleaf_package.zip` to Overleaf, or run `Rscript scripts/render_report.R` if TinyTeX is installed); the interactive report is `docs/index.html`, also at https://emcnaughton14.github.io/buan314-370-project-mcnaughton/; the postmortem is `documentation/postmortem.md`.
+5. **Open the results:** the report PDF is `report/static/buy_vs_rent_report.pdf` (to rebuild it, upload `report/static/overleaf_package.zip` to Overleaf, or run `Rscript scripts/render_report.R` if TinyTeX is installed); the interactive report is `docs/index.html`, also at https://emcnaughton14.github.io/buan314-370-project-mcnaughton/; the postmortem is `documentation/postmortem.md`.
 
 Tested 2026-12-19: a fresh copy of this repository plus the Shiller file, run with `Rscript run_all.R`, re-downloaded the other files and produced the same cleaned data and scenario predictions byte for byte.
 
@@ -55,8 +55,8 @@ Tested 2026-12-19: a fresh copy of this repository plus the Shiller file, run wi
 | `scripts/04_explore.R` | Correlations and grouped summaries for the 4 EDA sub-questions | `output/tables/correlation_matrix.csv`, `eda_by_*.csv` |
 | `scripts/05_figures.R` | Six exploration figures (PNG + PDF, 6.5 in wide) | `output/figures/fig01_*`–`fig06_*`, `output/tables/figure_titles.csv` |
 | `scripts/06_models.R` | OLS regression and linear probability model (lm() only), plots, client scenarios | `output/tables/ols_*.csv`, `lpm_*.csv`, `model_fit.csv`, `scenario_predictions.csv`, `output/figures/fig_*` |
-| `scripts/07_report_assets.R` | Writes the LaTeX tables and number macros from the saved results, copies the PDF figures for Overleaf, writes the chart data for the interactive page and checks that `docs/index.html` carries the current copy, builds the Overleaf zip | `report/tables/*.tex`, `report/figures/*.pdf`, `output/tables/html_data.json`, `report/overleaf_package.zip` |
-| `scripts/render_report.R` | Optional: compiles `report/buy_vs_rent_report.tex` to PDF if TinyTeX or pdflatex is installed; otherwise prints the install command (`install.packages("tinytex"); tinytex::install_tinytex()`) and skips. Run alone, it first re-runs 04-07. Overleaf (upload `report/overleaf_package.zip`) still works | `report/buy_vs_rent_report.pdf`, `output/buy_vs_rent_report.pdf` |
+| `scripts/07_report_assets.R` | Writes the LaTeX tables and number macros from the saved results, copies the PDF figures for Overleaf, writes the chart data for the interactive page and checks that `docs/index.html` carries the current copy, builds the Overleaf zip | `report/static/tables/*.tex`, `report/static/figures/*.pdf`, `output/tables/html_data.json`, `report/static/overleaf_package.zip` |
+| `scripts/render_report.R` | Optional: compiles `report/static/buy_vs_rent_report.tex` to PDF if TinyTeX or pdflatex is installed; otherwise prints the install command (`install.packages("tinytex"); tinytex::install_tinytex()`) and skips. Run alone, it first re-runs 04-07. Overleaf (upload `report/static/overleaf_package.zip`) still works | `report/static/buy_vs_rent_report.pdf`, `output/buy_vs_rent_report.pdf` |
 
 ## Data sources
 
@@ -73,11 +73,11 @@ Full details, licenses still to confirm, and checksums: [documentation/data_prov
 
 - `data/raw/` files exactly as downloaded (never edited; not on GitHub)
 - `data/processed/` analysis-ready files written by the scripts (not on GitHub)
-- `documentation/` provenance, audit, cleaning plan, codebook, wrangling log, prompt log, EDA plan, postmortem, and `project_log.md` (running log of everything)
+- `documentation/` proposal (problem statements and viability scorecard), provenance, audit, cleaning plan, codebook, wrangling log, prompt log, EDA plan, postmortem, and `project_log.md` (running log of everything)
 - `scripts/` numbered scripts, run in order (or all at once with `run_all.R`)
 - `output/tables/`, `output/figures/` results used in the reports
-- `report/` LaTeX source and PDF · `presentation/` slides · `docs/` interactive report
-- `archive/` earlier topics (bank squeeze, county housing) and superseded scripts, kept for the record
+- `report/static/` LaTeX source for Overleaf and the compiled PDF · `presentation/` slides · `docs/` interactive report
+- `archive/` earlier housing topics (county, Texas lock-in) and superseded scripts, kept for the record
 
 ## AI use
 

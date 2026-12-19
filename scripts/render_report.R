@@ -4,31 +4,31 @@
 #
 #   NOTHING IN THE DATA OR THE MODELS CHANGES HERE.
 #   1. CHECKS THAT R IS RUNNING IN THE PROJECT FOLDER (THE ONE THAT HOLDS
-#      run_all.R, scripts/ AND report/).
-#   2. WHEN RUN ON ITS OWN: RE-RUNS 04, 05, 06 AND 07 SO report/tables/,
+#      run_all.R, scripts/ AND report/static/).
+#   2. WHEN RUN ON ITS OWN: RE-RUNS 04, 05, 06 AND 07 SO report/static/tables/,
 #      output/tables/ AND output/figures/ ARE CURRENT. (WHEN run_all.R CALLS
 #      IT, THOSE SCRIPTS HAVE JUST RUN, SO THIS STEP IS SKIPPED.)
 #   3. render_report_pdf(): LOOKS FOR A LaTeX ENGINE (TinyTeX OR pdflatex).
 #      IF NONE IS FOUND, IT PRINTS THE INSTALL COMMAND AND STOPS WITHOUT AN
-#      ERROR. IF ONE IS FOUND, IT COMPILES report/buy_vs_rent_report.tex
-#      INSIDE report/ (SO tables/ AND figures/ STILL RESOLVE) AND COPIES THE
+#      ERROR. IF ONE IS FOUND, IT COMPILES report/static/buy_vs_rent_report.tex
+#      INSIDE report/static/ (SO tables/ AND figures/ STILL RESOLVE) AND COPIES THE
 #      PDF TO output/buy_vs_rent_report.pdf.
 #   4. PRINTS A PASS / FAIL / SKIPPED LINE FOR THE PDF.
 #
 #   OVERLEAF STILL WORKS: IF A LAB OR STUDENT MACHINE CANNOT INSTALL TeX,
-#   UPLOAD report/overleaf_package.zip TO OVERLEAF AND COMPILE THERE.
+#   UPLOAD report/static/overleaf_package.zip TO OVERLEAF AND COMPILE THERE.
 #
 #   NOTE: WITH TinyTeX, THE FIRST COMPILE DOWNLOADS ANY LaTeX PACKAGES THE
 #   REPORT NEEDS (booktabs, caption, ...). THAT NEEDS INTERNET ONCE.
 #
-# READS:  report/buy_vs_rent_report.tex, report/tables/*.tex, report/figures/*.pdf
-# WRITES: report/buy_vs_rent_report.pdf, output/buy_vs_rent_report.pdf
+# READS:  report/static/buy_vs_rent_report.tex, report/static/tables/*.tex, report/static/figures/*.pdf
+# WRITES: report/static/buy_vs_rent_report.pdf, output/buy_vs_rent_report.pdf
 # HOW TO RUN, FROM THE TERMINAL IN THE PROJECT FOLDER:
 #   Rscript scripts/render_report.R
 # =============================================================================
 
-tex_file <- "report/buy_vs_rent_report.tex"
-pdf_built <- "report/buy_vs_rent_report.pdf"
+tex_file <- "report/static/buy_vs_rent_report.tex"
+pdf_built <- "report/static/buy_vs_rent_report.pdf"
 pdf_copy  <- "output/buy_vs_rent_report.pdf"
 
 # ---- 1. ARE WE IN THE PROJECT FOLDER? ----------------------------------------
@@ -68,12 +68,12 @@ render_report_pdf <- function() {
         "TO BUILD THE PDF FROM R, INSTALL TinyTeX ONCE. IN R, RUN:\n",
         "    install.packages(\"tinytex\"); tinytex::install_tinytex()\n",
         "THEN RE-RUN: Rscript scripts/render_report.R\n",
-        "OR USE OVERLEAF: upload report/overleaf_package.zip to Overleaf and compile there.\n", sep = "")
+        "OR USE OVERLEAF: upload report/static/overleaf_package.zip to Overleaf and compile there.\n", sep = "")
     return(invisible("skipped"))
   }
   cat("\nLaTeX ENGINE:", engine, "\n")
   if (file.exists(pdf_built)) file.remove(pdf_built)
-  old <- setwd("report")                      # COMPILE INSIDE report/ SO tables/ AND figures/ RESOLVE
+  old <- setwd("report/static")                      # COMPILE INSIDE report/static/ SO tables/ AND figures/ RESOLVE
   on.exit(setwd(old), add = TRUE)
   ok <- tryCatch({
     if (engine == "tinytex") {
@@ -82,7 +82,7 @@ render_report_pdf <- function() {
       for (pass in 1:2) {                       # TWO PASSES SO FIGURE AND TABLE NUMBERS RESOLVE
         status <- system2("pdflatex", c("-interaction=nonstopmode", "-halt-on-error", "buy_vs_rent_report.tex"),
                           stdout = "pdflatex_output.txt", stderr = "pdflatex_output.txt")
-        if (status != 0) stop("pdflatex FAILED. SEE report/pdflatex_output.txt AND report/buy_vs_rent_report.log")
+        if (status != 0) stop("pdflatex FAILED. SEE report/static/pdflatex_output.txt AND report/static/buy_vs_rent_report.log")
       }
     }
     TRUE
@@ -109,7 +109,7 @@ if (result == "skipped") {
 } else if (result == "built" && file.exists(pdf_built) && file.exists(pdf_copy)) {
   cat("PASS:", pdf_built, "(", format(file.size(pdf_built), big.mark = ","), "bytes ) AND", pdf_copy, "EXIST.\n")
 } else {
-  msg <- paste("FAIL: THE PDF WAS NOT BUILT. SEE report/buy_vs_rent_report.log.",
-               "OVERLEAF STILL WORKS: upload report/overleaf_package.zip.")
+  msg <- paste("FAIL: THE PDF WAS NOT BUILT. SEE report/static/buy_vs_rent_report.log.",
+               "OVERLEAF STILL WORKS: upload report/static/overleaf_package.zip.")
   if (called_from_run_all) cat(msg, "\n") else stop(msg, call. = FALSE)
 }

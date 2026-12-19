@@ -1,5 +1,8 @@
-# scratch work and R session clutter
+# scratch work, temporary files and R session clutter
 scratch/
+*.tmp
+*~
+.Rapp.history
 .Rhistory
 .RData
 .Rproj.user/
@@ -22,9 +25,9 @@ data/processed/*.csv
 archive/earlier_topics/data/
 archive/bank_topic/data/
 # LaTeX build clutter from scripts/render_report.R
-report/*.aux
-report/*.log
-report/*.out
-report/*.fls
-report/*.fdb_latexmk
-report/pdflatex_output.txt
+report/static/*.aux
+report/static/*.log
+report/static/*.out
+report/static/*.fls
+report/static/*.fdb_latexmk
+report/static/pdflatex_output.txt
