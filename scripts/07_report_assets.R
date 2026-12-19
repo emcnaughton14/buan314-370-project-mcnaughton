@@ -4,25 +4,25 @@
 #
 #   NOTHING IN THE DATA CHANGES HERE. THIS SCRIPT ONLY RE-PACKAGES SAVED
 #   RESULTS SO THAT EVERY NUMBER IN THE REPORTS COMES FROM R, NOT FROM TYPING:
-#   1. LaTeX TABLES (report/tables/*.tex) FROM output/tables/*.csv
-#   2. LaTeX NUMBER MACROS (report/tables/numbers.tex) USED IN THE REPORT TEXT
-#   3. COPIES OF THE FINISHED FIGURES INTO report/figures/ (PDF FOR OVERLEAF)
+#   1. LaTeX TABLES (report/static/tables/*.tex) FROM output/tables/*.csv
+#   2. LaTeX NUMBER MACROS (report/static/tables/numbers.tex) USED IN THE REPORT TEXT
+#   3. COPIES OF THE FINISHED FIGURES INTO report/static/figures/ (PDF FOR OVERLEAF)
 #   4. ONE JSON FILE OF CHART DATA FOR THE INTERACTIVE PAGE
 #      (output/tables/html_data.json). docs/index.html CARRIES A COPY OF IT;
 #      THE LAST CHECK BELOW STOPS IF THAT COPY IS OUT OF DATE.
-#   5. report/overleaf_package.zip (THE .tex FILE, tables/ AND figures/)
+#   5. report/static/overleaf_package.zip (THE .tex FILE, tables/ AND figures/)
 #
 # READS:  data/processed/metro_month_clean.csv, output/tables/*.csv,
-#         output/figures/*.pdf, report/buy_vs_rent_report.tex
-# WRITES: report/tables/*.tex, report/figures/*.pdf, output/tables/html_data.json,
-#         report/overleaf_package.zip
+#         output/figures/*.pdf, report/static/buy_vs_rent_report.tex
+# WRITES: report/static/tables/*.tex, report/static/figures/*.pdf, output/tables/html_data.json,
+#         report/static/overleaf_package.zip
 # HOW TO RUN, FROM THE TERMINAL IN THE PROJECT FOLDER:
 #   Rscript scripts/07_report_assets.R
 # =============================================================================
 
 library(tidyverse)
-dir.create("report/tables", showWarnings = FALSE, recursive = TRUE)
-dir.create("report/figures", showWarnings = FALSE, recursive = TRUE)
+dir.create("report/static/tables", showWarnings = FALSE, recursive = TRUE)
+dir.create("report/static/figures", showWarnings = FALSE, recursive = TRUE)
 
 tab <- function(f) read_csv(file.path("output/tables", f), show_col_types = FALSE)
 ols   <- tab("ols_coefficients.csv")
@@ -51,7 +51,7 @@ pval   <- function(p) ifelse(p < 0.001, "$<$0.001", formatC(p, format = "f", dig
 nice_term <- c("(Intercept)" = "Intercept", mortgage30_rate = "Mortgage rate (percentage points)",
                price_to_rent = "Price-to-rent ratio", zhvi = "Home value, ZHVI (dollars)",
                SizeRank = "Metro size rank (1 = largest)")
-write_tex <- function(lines, file) { writeLines(lines, file.path("report/tables", file)); cat("WROTE report/tables/", file, "\n", sep = "") }
+write_tex <- function(lines, file) { writeLines(lines, file.path("report/static/tables", file)); cat("WROTE report/static/tables/", file, "\n", sep = "") }
 
 # ---- 1. COEFFICIENT TABLES (booktabs) ----------------------------------------
 coef_table <- function(t, est_fmt, file) {
@@ -170,8 +170,8 @@ write_tex(c("% WRITTEN BY scripts/07_report_assets.R. DO NOT EDIT BY HAND.", num
 
 # ---- 3. FIGURES FOR OVERLEAF -------------------------------------------------
 figs <- list.files("output/figures", pattern = "\\.pdf$", full.names = TRUE)
-invisible(file.copy(figs, "report/figures", overwrite = TRUE))
-cat("COPIED", length(figs), "PDF FIGURES TO report/figures/\n")
+invisible(file.copy(figs, "report/static/figures", overwrite = TRUE))
+cat("COPIED", length(figs), "PDF FIGURES TO report/static/figures/\n")
 
 # ---- 4. CHART DATA FOR docs/index.html ---------------------------------------
 lpm_fit <- lm(buy_beats_rent ~ mortgage30_rate + price_to_rent + zhvi + SizeRank, data = m)
@@ -219,11 +219,11 @@ if (file.exists("docs/index.html")) {
 }
 
 # ---- 6. OVERLEAF ZIP ---------------------------------------------------------
-if (file.exists("report/buy_vs_rent_report.tex")) {
-  old <- setwd("report")
+if (file.exists("report/static/buy_vs_rent_report.tex")) {
+  old <- setwd("report/static")
   if (file.exists("overleaf_package.zip")) file.remove("overleaf_package.zip")
   zip::zip("overleaf_package.zip", c("buy_vs_rent_report.tex", list.files("tables", full.names = TRUE),
                                      list.files("figures", pattern = "\\.pdf$", full.names = TRUE)))
   setwd(old)
-  cat("WROTE report/overleaf_package.zip:", nrow(zip::zip_list("report/overleaf_package.zip")), "files\n")
+  cat("WROTE report/static/overleaf_package.zip:", nrow(zip::zip_list("report/static/overleaf_package.zip")), "files\n")
 }
