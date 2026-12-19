@@ -1,6 +1,6 @@
 # Buy vs. Rent by US Metro, and the Opportunity Cost of the Down Payment (BUAN 314-370 project)
 
-**Author:** [YOUR NAME] · University of San Diego · BUAN 314-370
+**Author:** Ethan McNaughton · University of San Diego · BUAN 314-370
 
 For a loan consultant and wealth management advisor: across 705 US metros and every purchase month from January 2015 to November 2021, does buying a home with 20% down beat renting and investing the down payment in the S&P 500 over 5 years, and how well do values known on the purchase date (mortgage rate, price-to-rent ratio, home value, metro size) predict the outcome?
 
@@ -18,7 +18,7 @@ For a loan consultant and wealth management advisor: across 705 US metros and ev
 
 ## Problem statements
 
-To come (final wording will be pasted here).
+[To come: the author's three problem statements (descriptive, predictive with OLS + LPM, prescriptive), in their own words, will be pasted here.]
 
 ## How to reproduce everything
 
@@ -74,4 +74,8 @@ Full details, licenses still to confirm, and checksums: [documentation/data_prov
 
 ## AI use
 
-[To be written by the author: which assistant(s), what for, how the work was checked. The prompt log backs this up.]
+_Draft wording by Claude, based on `documentation/prompt_log.md`. The author will check and rewrite it in their own words._
+
+I used Claude Code (Anthropic's coding assistant) from 27 November to 19 December 2026; the 65 entries in `documentation/prompt_log.md` record each prompt. [Add any other assistant you used, for example a chat assistant for brainstorming; none is recorded in the prompt log.] I chose the topic, the decision-maker, the sub-questions and my expectations for them, the models' targets and the scenarios, and approved each data step before it ran. Claude wrote and ran the R code (downloading the Zillow, FRED and Shiller data, joining, cleaning, validation, figures, the OLS and linear probability models), typeset the LaTeX report from R output, built the interactive page in `docs/index.html`, and handled Git and GitHub.
+
+I checked the work by: the validation script `scripts/03_validate_data.R` (18 tests, all pass); a fresh-copy test in which `run_all.R` re-created the cleaned data and scenario predictions identically; checking that the interactive explorer gives the same predictions as R; and reading the compiled PDF myself. Errors caught along the way are in the prompt log, for example Python code written when the rules said R, and a gap in the prompt log itself that was restored from Git history. My assessment of the collaboration is in `documentation/postmortem.md`.
