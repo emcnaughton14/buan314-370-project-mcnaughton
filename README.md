@@ -8,8 +8,8 @@ For a loan consultant and wealth management advisor: across 705 US metros and ev
 
 | Deliverable | Link |
 |---|---|
-| Static report (PDF, LaTeX/Overleaf) | [to come] `report/` |
-| Interactive report (GitHub Pages) | [to come] `docs/index.html` |
+| Static report (PDF, LaTeX/Overleaf) | `report/buy_vs_rent_report.tex`; upload `report/overleaf_package.zip` to Overleaf |
+| Interactive report (GitHub Pages) | `docs/index.html` (open it in a browser; one file, no internet needed) |
 | Recorded presentation | [to come] |
 | Slides (PDF) | [to come] `presentation/` |
 | Postmortem | [documentation/postmortem.md](documentation/postmortem.md) |
@@ -45,6 +45,7 @@ Tested 2026-12-19: a fresh copy of this repository plus the Shiller file, run wi
 | `scripts/04_explore.R` | Correlations and grouped summaries for the 4 EDA sub-questions | `output/tables/correlation_matrix.csv`, `eda_by_*.csv` |
 | `scripts/05_figures.R` | Six exploration figures (PNG + PDF, 6.5 in wide) | `output/figures/fig01_*`–`fig06_*`, `output/tables/figure_titles.csv` |
 | `scripts/06_models.R` | OLS regression and linear probability model (lm() only), plots, client scenarios | `output/tables/ols_*.csv`, `lpm_*.csv`, `model_fit.csv`, `scenario_predictions.csv`, `output/figures/fig_*` |
+| `scripts/07_report_assets.R` | Writes the LaTeX tables and number macros from the saved results, copies the PDF figures for Overleaf, writes the chart data for the interactive page and checks that `docs/index.html` carries the current copy, builds the Overleaf zip | `report/tables/*.tex`, `report/figures/*.pdf`, `output/tables/html_data.json`, `report/overleaf_package.zip` |
 
 ## Data sources
 

@@ -76,6 +76,12 @@ Student's plan (2026-12-18, own words summarized): compare renting vs buying wit
 - Correlation with buy_beats_rent: price-to-rent -0.411, home value -0.413, mortgage rate 0.158, SizeRank -0.034. Price-to-rent vs home value r = 0.814.
 - `scripts/05_figures.R`: six figures, PNG + PDF, 6.5 in wide, titles built from the data (`output/tables/figure_titles.csv`): fig01 rate bins, fig02 price-to-rent deciles (2,216 rows each), fig03 purchase-year cohorts (win rate 97.3% for 2017 to 75.4% for 2021), fig04 size tiers (medians $50,900 / $48,200 / $46,500), fig05 market backdrop (medians over 208-705 metros a month), fig06 correlation heatmap. Theme now wraps long titles.
 - `run_all.R` now runs 04 and 05 too; full run 0.2 minutes, 18/18 tests pass.
+### Parts 10-11 report and interactive page (2026-12-19)
+- Student chose "EDA figures first, then both" on the card.
+- `scripts/07_report_assets.R` (no data changes): writes LaTeX tables (`report/tables/ols_coefficients.tex`, `lpm_coefficients.tex`, `model_fit.tex`, `lpm_classification.tex`, `scenarios.tex`, `eda_by_year.tex`, `eda_by_tier.tex`) and `report/tables/numbers.tex` (every number quoted in the report text), copies the 9 PDF figures to `report/figures/`, writes `output/tables/html_data.json`, checks that `docs/index.html` carries the current copy of it, and builds `report/overleaf_package.zip` (18 files: the .tex, 8 table files, 9 figures). Re-fits both models and stops if the coefficients differ from the saved CSVs.
+- `report/buy_vs_rent_report.tex`: Executive Summary (draft), Data & Methodology (with the 2020-2022 price-surge caveat), Exploratory findings (fig01-fig06 + 2 tables), Regression results (OLS, LPM, fit, classification + 3 model figures), Scenario analysis, Limitations, Client recommendations (draft). Sections marked "Draft wording by Claude" are for the student to rewrite. Not compiled here (no LaTeX installed); compile in Overleaf.
+- `docs/index.html`: one hand-written file, no libraries, SVG charts drawn by its own JavaScript, light and dark mode. Scenario explorer (4 sliders, 3 preset scenarios, out-of-range flags, arithmetic table), 6 interactive charts with tooltips, toggles and table views, coefficient table, LPM calibration chart and 2x2 table. Browser check: no errors; scenario predictions match R ($55,292 / 0.927; $41,587 / 0.530 with the rate flagged).
+- `run_all.R` now runs 07 as well: 9 scripts, 0.2 minutes, 18/18 tests pass.
 
 ---
 

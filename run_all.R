@@ -17,7 +17,8 @@ scripts <- c(
   "scripts/03_validate_data.R",      # 18 TESTS -> output/tables/validation_results.csv
   "scripts/04_explore.R",            # CORRELATIONS + GROUPED SUMMARIES -> output/tables/eda_*.csv
   "scripts/05_figures.R",            # SIX EDA FIGURES -> output/figures/fig01-fig06
-  "scripts/06_models.R"              # OLS + LPM, PLOTS, SCENARIOS
+  "scripts/06_models.R",             # OLS + LPM, PLOTS, SCENARIOS
+  "scripts/07_report_assets.R"       # LaTeX TABLES/NUMBERS, CHART DATA CHECK, OVERLEAF ZIP
 )
 
 if (!file.exists("data/raw/shiller_ie_data.xls"))
