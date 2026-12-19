@@ -1,0 +1,4 @@
+scenario,zhvi,price_to_rent,mortgage30_rate,SizeRank,pred_net_buy_advantage_dollars,pred_prob_buy_beats_rent,extrapolation_flag
+1 Affordable mid-size metro buyer,300000,15,4,50,55292.058156118444,0.9267331033489576,in range
+2 Mid-market large metro buyer,450000,19,4.5,15,48247.88909182578,0.8107343465362669,in range
+3 High-cost coastal buyer (higher-rate today),900000,28,6.5,2,41587.27183147941,0.5300534502686703,mortgage30_rate 6.5 outside 2.67-4.855

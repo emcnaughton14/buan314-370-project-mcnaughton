@@ -1,52 +1,72 @@
-# Buy vs. Rent by US County, and the Opportunity Cost of the Down Payment (BUAN 314-370 project)
+# Buy vs. Rent by US Metro, and the Opportunity Cost of the Down Payment (BUAN 314-370 project)
 
 **Author:** [YOUR NAME] · University of San Diego · BUAN 314-370
 
-Every US county, year by year from 2000: home values, rents, mortgage rates, incomes and property taxes, for advising a loan consultant and wealth management advisor on when buying beats renting once the market return the down payment could have earned is counted. (Problem statements to come in Part 1.)
+For a loan consultant and wealth management advisor: across 705 US metros and every purchase month from January 2015 to November 2021, does buying a home with 20% down beat renting and investing the down payment in the S&P 500 over 5 years, and how well do values known on the purchase date (mortgage rate, price-to-rent ratio, home value, metro size) predict the outcome?
 
 ## Deliverables
 
 | Deliverable | Link |
 |---|---|
-| Static report (PDF, LaTeX/Overleaf) | [to come] `report/static/` |
-| Interactive report (GitHub Pages) | [to come] `docs/index.html` |
+| Static report (PDF, LaTeX/Overleaf) | `report/buy_vs_rent_report.tex`; upload `report/overleaf_package.zip` to Overleaf |
+| Interactive report (GitHub Pages) | `docs/index.html` (open it in a browser; one file, no internet needed) |
 | Recorded presentation | [to come] |
 | Slides (PDF) | [to come] `presentation/` |
 | Postmortem | [documentation/postmortem.md](documentation/postmortem.md) |
-| Proposal (problem statements + viability scorecard) | [to come] `documentation/proposal.md` |
 
 ## Problem statements
 
-To come in Part 1 (final wording will be pasted here).
+To come (final wording will be pasted here).
 
-## How to run
+## How to reproduce everything
 
-1. Install R and RStudio, plus the packages tidyverse, plotly, renv, janitor (`scripts/00_check_setup.R` checks them).
-2. In RStudio: Session > Set Working Directory > Choose Directory, and pick this project folder.
-3. Open each script in `scripts/` in number order and click **Source**.
+1. **Install** R (4.3 or newer) and the packages `tidyverse`, `plotly`, `renv`, `janitor` (`readxl`, `broom` and `openssl` come with tidyverse). Git is optional.
+2. **Get the one file that cannot be downloaded by script:** open http://www.econ.yale.edu/~shiller/data.htm (it may forward to shillerdata.com), download "U.S. Stock Markets 1871-Present and CAPE Ratio" (`ie_data.xls`), and save it as `data/raw/shiller_ie_data.xls`. Our copy has SHA-256 `fff204626299078fb5ddfa31272739579de493f8e8a68efdf2ebcdc33578f447` (last saved by the source 2026-12-04).
+3. **Run** from a terminal in this folder:
+   ```
+   Rscript run_all.R
+   ```
+   This runs every script below in order, each in a clean environment, and stops with the script's name if one fails. It takes under a minute after the downloads (about 6 MB).
+4. **Check:** the run prints `CHECKS PASSED` (script 01) and `PASSED: 18 FAILED: 0` (script 03). Zillow and FRED update their files over time, so a later download can give slightly different numbers; the checksums of the files we used are in `output/tables/raw_file_checksums.csv` and `documentation/data_provenance.md`.
 
-The data files are too large for GitHub, so they are not in the repository. `scripts/01_build_rent_buy_dataset.R` downloads them again from Zillow, FRED and the Census Bureau.
+Tested 2026-12-19: a fresh copy of this repository plus the Shiller file, run with `Rscript run_all.R`, re-downloaded the other files and produced the same cleaned data and scenario predictions byte for byte.
 
-## Scripts
+## Scripts (run in this order)
 
 | Script | What it does | Writes |
 |---|---|---|
+| `run_all.R` | Master script: runs all of the below | everything below |
 | `scripts/00_check_setup.R` | Read-only check of R, RStudio, Git and packages | nothing |
-| `scripts/01_build_rent_buy_dataset.R` | Downloads Zillow home values and rents, the 30-year mortgage rate (FRED) and Census ACS 2020-2024 county tables, and joins them into one county-year file | `data/raw/` (10 files), `data/processed/county_year_rent_buy.csv`, `documentation/rent_buy_download_log.csv` |
+| `scripts/00_theme.R` | Shared colorblind-safe figure theme and color codes (loaded by other scripts) | `output/tables/theme_colors.csv` when run alone |
+| `scripts/01_collect_and_join.R` | Downloads Zillow and FRED files, checksums all raw files, reshapes Zillow to one row per metro-month, joins the mortgage rate and S&P 500; checks row count and unique keys | `data/raw/*`, `output/tables/raw_file_checksums.csv`, `data/processed/metro_month_panel.csv` |
+| `scripts/01a_audit_data.R` | Read-only audit of the joined file | `documentation/data_audit.md`, `output/tables/audit_*.csv` |
+| `scripts/02_clean_data.R` | Builds price-to-rent and the two 5-year targets, then drops rows missing a home value or rent | `data/processed/metro_month_clean.csv` |
+| `scripts/03_validate_data.R` | 18 tests: unique IDs, row counts, value ranges, target rules | `output/tables/validation_results.csv` |
+| `scripts/04_explore.R` | Correlations and grouped summaries for the 4 EDA sub-questions | `output/tables/correlation_matrix.csv`, `eda_by_*.csv` |
+| `scripts/05_figures.R` | Six exploration figures (PNG + PDF, 6.5 in wide) | `output/figures/fig01_*`–`fig06_*`, `output/tables/figure_titles.csv` |
+| `scripts/06_models.R` | OLS regression and linear probability model (lm() only), plots, client scenarios | `output/tables/ols_*.csv`, `lpm_*.csv`, `model_fit.csv`, `scenario_predictions.csv`, `output/figures/fig_*` |
+| `scripts/07_report_assets.R` | Writes the LaTeX tables and number macros from the saved results, copies the PDF figures for Overleaf, writes the chart data for the interactive page and checks that `docs/index.html` carries the current copy, builds the Overleaf zip | `report/tables/*.tex`, `report/figures/*.pdf`, `output/tables/html_data.json`, `report/overleaf_package.zip` |
 
 ## Data sources
 
-Zillow Research (ZHVI home values, ZORI rents): https://www.zillow.com/research/data/ · FRED MORTGAGE30US (Freddie Mac 30-year rate): https://fred.stlouisfed.org/series/MORTGAGE30US · US Census Bureau ACS 5-year 2020-2024: https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/ . Details in [documentation/data_provenance.md](documentation/data_provenance.md).
+| Source | What | File in `data/raw/` |
+|---|---|---|
+| Zillow Research, https://www.zillow.com/research/data/ | Home Value Index (ZHVI), metro, monthly, 2000-2026 | `Metro_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv` |
+| Zillow Research | Observed Rent Index (ZORI), metro, monthly, 2015-2026 | `Metro_zori_uc_sfrcondomfr_sm_month.csv` |
+| FRED, Federal Reserve Bank of St. Louis, https://fred.stlouisfed.org/series/MORTGAGE30US | Freddie Mac 30-year fixed mortgage rate, weekly | `fred_MORTGAGE30US.csv` |
+| Robert J. Shiller, Yale University, http://www.econ.yale.edu/~shiller/data.htm | S&P Composite price, monthly average, 1871-2026 | `shiller_ie_data.xls` (manual download) |
+
+Full details, licenses still to confirm, and checksums: [documentation/data_provenance.md](documentation/data_provenance.md). Variable definitions: [documentation/codebook.md](documentation/codebook.md). Every change to the data: [documentation/wrangling_log.md](documentation/wrangling_log.md).
 
 ## Folder layout
 
 - `data/raw/` files exactly as downloaded (never edited; not on GitHub)
 - `data/processed/` analysis-ready files written by the scripts (not on GitHub)
-- `documentation/` provenance, codebook, wrangling log, prompt log, postmortem, and `project_log.md` (running log of everything)
-- `scripts/` numbered scripts, run in order
+- `documentation/` provenance, audit, cleaning plan, codebook, wrangling log, prompt log, EDA plan, postmortem, and `project_log.md` (running log of everything)
+- `scripts/` numbered scripts, run in order (or all at once with `run_all.R`)
 - `output/tables/`, `output/figures/` results used in the reports
-- `report/static/` LaTeX source and PDF · `presentation/` slides · `docs/` interactive report
-- `archive/bank_topic/` the bank squeeze topic (until 2026-12-18) · `archive/earlier_topics/` topics tried before that (kept for the record, see the topic loops in `documentation/project_log.md`)
+- `report/` LaTeX source and PDF · `presentation/` slides · `docs/` interactive report
+- `archive/` earlier topics (bank squeeze, county housing) and superseded scripts, kept for the record
 
 ## AI use
 

@@ -17,6 +17,7 @@ Thumbs.db
 data/raw/*.csv
 data/raw/*.dat
 data/raw/*.txt
+data/raw/*.xls
 data/processed/*.csv
 archive/earlier_topics/data/
 archive/bank_topic/data/

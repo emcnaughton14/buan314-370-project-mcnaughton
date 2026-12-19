@@ -1,0 +1,19 @@
+test,result,detail
+"Unique ID: each (RegionID, date) appears once",PASS,0 duplicate keys
+Each RegionID has one name,PASS,"705 IDs, 705 names"
+Row count,PASS,"54178 rows, expected 54178"
+Metro count,PASS,"705 metros, expected 705"
+No United States row,PASS,0 rows
+Dates within 2015-01 to 2026-11,PASS,2015-01-31 to 2026-11-30
+No missing zhvi or zori (decision 1),PASS,"0 zhvi NA, 0 zori NA"
+zhvi above 0,PASS,min 72760
+zori above 0,PASS,min 531
+Mortgage rate between 0% and 20%,PASS,2.67 to 7.6
+Monthly payment above 0,PASS,min 267
+S&P 500 present,PASS,54178 rows with a value
+S&P 500 above 0 where present,PASS,0 rows at or below 0
+No target after 2021-11 (5 years ahead not observed),PASS,0 rows
+Target present exactly where inputs are complete,PASS,22160 rows with a target
+"buy_beats_rent is 0, 1 or NA",PASS,"0: 2346, 1: 19814, NA: 32018"
+buy_beats_rent agrees with net_buy_advantage_dollars > 0,PASS,checked on rows with a target
+At least one row has a target,PASS,22160 rows

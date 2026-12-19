@@ -60,3 +60,36 @@ Processed file today: `data/processed/bank_quarter_fdic.csv` (moved from `data/`
 | in_zillow_zori | County appears in the Zillow ZORI file | TRUE/FALSE | | | built by script |
 | in_acs | County appears in ACS 2020-2024 | TRUE/FALSE | | | built by script |
 
+## Buy vs. Rent metro panel: `data/processed/metro_month_panel.csv` (from 2026-12-18)
+
+100,815 rows x 11 columns. One row = one metro (Zillow metro, RegionType "msa") in one month, 2015-01 to 2026-11. Definitions from the Zillow Research data page (https://www.zillow.com/research/data/) and the FRED series page.
+
+| Name | Label | Type | Units | From | Transformation |
+|---|---|---|---|---|---|
+| RegionID | Zillow's metro ID | number | | Zillow files | none (join key with date) |
+| SizeRank | Zillow's size rank of the metro (0 = United States) | number | rank | Zillow ZHVI file | none. UNDOCUMENTED on the data page beyond its name |
+| RegionName | Metro name, e.g. "New York, NY" | text | | Zillow ZHVI file | none |
+| StateName | State of the metro's principal city | text | | Zillow ZHVI file | none |
+| date | Month, as Zillow labels it (last day of the month) | date | | Zillow column name | wide -> long |
+| year | Calendar year of date | number | year | date | year(date) |
+| zhvi | Zillow Home Value Index, all homes (single-family + condo), middle tier (33rd-67th percentile), smoothed, seasonally adjusted | number | US dollars | Metro ZHVI file | none |
+| zori | Zillow Observed Rent Index, all homes plus multifamily, smoothed | number | US dollars per month | Metro ZORI file | none |
+| mortgage30_rate | 30-Year Fixed Rate Mortgage Average in the United States (Freddie Mac PMMS), national | number | percent | FRED MORTGAGE30US | median of that month's weekly values |
+| mortgage30_weeks | Weeks behind mortgage30_rate | number | weeks | FRED MORTGAGE30US | count of non-missing weeks in the month |
+| spx_price | S&P Composite price, monthly average of daily closes (price only, no dividends). Renamed from spx_close 2026-12-19 | number | index points | Shiller ie_data.xls, sheet Data, column P | month parsed from Date (YEAR.MM, e.g. 2026.1 = October) |
+
+### Added in `data/processed/metro_month_clean.csv` (54,178 rows x 19 columns, from `scripts/02_clean_data.R`)
+
+Same 11 columns as the panel, plus the columns below. Assumptions are the student's choices (2026-12-18); a cited source for each is still to be added for the report.
+
+| Name | Label | Type | Units | Transformation |
+|---|---|---|---|---|
+| price_to_rent | Price-to-rent ratio: home value divided by one year of rent (added 2026-12-19) | number | years of rent | zhvi / (12 x zori) |
+| monthly_pi_payment | Monthly principal and interest on a 30-year fixed loan of 80% of zhvi at mortgage30_rate | number | US dollars per month | loan x r / (1 - (1 + r)^-360), r = rate / 1200 |
+| owner_monthly_cost | Owner's monthly cost | number | US dollars per month | monthly_pi_payment + (1.1% tax + 1% maintenance) x zhvi / 12 |
+| target_inputs_complete | All inputs for the 5-year target are present (zhvi at t and t+60, rate at t, zori in months t..t+59, S&P 500 (spx_price) at t..t+60) | TRUE/FALSE | | built by script |
+| buyer_wealth_t60 | Buyer's wealth 60 months after buying | number | US dollars | zhvi(t+60) x 0.94 - loan balance after 60 payments + buyer's invested monthly savings |
+| renter_wealth_t60 | Renter's wealth 60 months later | number | US dollars | (20% down + 3% closing) x zhvi(t) grown by the S&P 500 + renter's invested monthly savings |
+| net_buy_advantage_dollars | **Regression target**: buyer minus renter wealth after 5 years | number | US dollars | buyer_wealth_t60 - renter_wealth_t60; NA where inputs are incomplete |
+| buy_beats_rent | **Classification target**: 1 = buying wins, 0 = renting and investing wins | 0/1 | | 1 if net_buy_advantage_dollars > 0, 0 otherwise, NA where the target is NA |
+

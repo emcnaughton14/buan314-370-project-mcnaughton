@@ -12,6 +12,10 @@ All downloaded by `scripts/01_build_rent_buy_dataset.R` on 2026-12-18 (cloud tes
 | Zillow Observed Rent Index (ZORI), county, all homes plus multifamily, smoothed | Zillow Research | https://www.zillow.com/research/data/ ; file https://files.zillowstatic.com/research/public_csvs/zori/County_zori_uc_sfrcondomfr_sm_month.csv | 1,311 counties, monthly 2015-01 to 2026-11 | County_zori_uc_sfrcondomfr_sm_month.csv (1,985,224 bytes) | 18935448...8d6a74 |
 | 30-Year Fixed Rate Mortgage Average in the United States (MORTGAGE30US) | Freddie Mac Primary Mortgage Market Survey, hosted by FRED, Federal Reserve Bank of St. Louis | https://fred.stlouisfed.org/series/MORTGAGE30US ; file https://fred.stlouisfed.org/graph/fredgraph.csv?id=MORTGAGE30US | weekly, 1971-04-02 to 2026-12-17 (2,908 weeks) | fred_MORTGAGE30US.csv (47,123 bytes) | 765aa0c3...52367e |
 | American Community Survey 5-year estimates 2020-2024, table-based summary file: B25064, B25077, B19013, B25103, B01003, B25003 | US Census Bureau | https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/ | 3,222 counties (50 states, DC, Puerto Rico); 2025 5-year not yet posted on 2026-12-18 | acsdt5y2024-b25064.dat, -b25077.dat, -b19013.dat, -b25103.dat, -b01003.dat, -b25003.dat | full list below |
+| Zillow Home Value Index (ZHVI), metro (MSA), all homes, middle tier, smoothed, seasonally adjusted | Zillow Research | https://www.zillow.com/research/data/ ; file https://files.zillowstatic.com/research/public_csvs/zhvi/Metro_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv | 894 metros + US row, monthly 2000-03 to 2026-11 | Metro_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv | ca37a4df...fdf4b8 |
+| Zillow Observed Rent Index (ZORI), metro (MSA), all homes plus multifamily, smoothed | Zillow Research | https://www.zillow.com/research/data/ ; file https://files.zillowstatic.com/research/public_csvs/zori/Metro_zori_uc_sfrcondomfr_sm_month.csv | 718 metros + US row, monthly 2015-01 to 2026-11 | Metro_zori_uc_sfrcondomfr_sm_month.csv | 20f90f32...110b60 |
+| S&P 500 index (SP500) | S&P Dow Jones Indices, hosted by FRED | https://fred.stlouisfed.org/series/SP500 | **not used**: refused from the cloud workspace and FRED carries only about 10 years | - | - |
+| S&P 500: "U.S. Stock Markets 1871-Present and CAPE Ratio" (ie_data.xls), monthly | Robert J. Shiller, Yale University (academic data; not a government source). Used because Stooq refused both script and browser ("Access denied") and Yahoo's download is paid | http://www.econ.yale.edu/~shiller/data.htm | 1871-01 to 2026-12 (Dec 2026 partial); file last saved 2026-12-04; column P = monthly average of daily closes; downloaded by hand by the student 2026-12-19 | shiller_ie_data.xls (1,666,560 bytes) | fff20462...78f447 |
 | ACS 2024 5-year geography file (place names) | US Census Bureau | https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/documentation/Geos20245YR.txt | all ACS geographies | Geos20245YR.txt (90,707,242 bytes) | b87a1d1a...aea344 |
 
 Full SHA-256 checksums (2026-12-18):
@@ -26,7 +30,12 @@ ba3a7cd0955d1d94d8e34632ba9e5e41780a97d4820fa7c534d23da7dfe2e1c8  acsdt5y2024-b2
 38d1a992bb058d184009b10b9b34987279aee575e4323165cfb5706c69b6ca90  acsdt5y2024-b01003.dat
 68e963e1ed60fcf6b0658579cefc6498b7a9eb780b9f3e87fd1b9775c4d4ac6c  acsdt5y2024-b25003.dat
 b87a1d1a4db9f826d0d133d20cbf7d011932f9ec2cfa74eacf8c9cf387aea344  Geos20245YR.txt
+ca37a4df9d503f1e84b6ddbbfbaa5a416b759d8f9e58607a029df8b581fdf4b8  Metro_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv
+20f90f3208765d9dde09a1710dfb2ba5bb885c2fa60c0422cdeedee83f110b60  Metro_zori_uc_sfrcondomfr_sm_month.csv
+fff204626299078fb5ddfa31272739579de493f8e8a68efdf2ebcdc33578f447  shiller_ie_data.xls
 ```
+Since 2026-12-18 `scripts/01_collect_and_join.R` also writes the checksums of the metro panel's raw files to `output/tables/raw_file_checksums.csv` on every run.
+
 Zillow and FRED files are updated over time, so a later download can have a different checksum; the row counts and checkpoint numbers are the main check.
 
 ---

@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buy or Rent and Invest? US Metros, 2015–2021 Purchases</title>
+<!--
+  BUAN 314-370 PROJECT: INTERACTIVE REPORT (PART 11)
+  ONE HAND-WRITTEN FILE: HTML, CSS AND JAVASCRIPT ARE ALL HERE. NO LIBRARIES,
+  NOTHING LOADED FROM THE WEB. CHARTS ARE DRAWN AS SVG BY THE SCRIPT BELOW.
+  THE CHART DATA IN <script id="data"> IS A COPY OF output/tables/html_data.json,
+  WRITTEN BY scripts/07_report_assets.R FROM THE R RESULTS. THAT SCRIPT STOPS
+  IF THIS COPY IS OUT OF DATE.
+  COLORS: OKABE-ITO, THE SAME AS scripts/00_theme.R.
+-->
+<style>
+  :root {
+    --buy: #0072B2; --rent: #E69F00; --accent: #009E73; --alert: #D55E00;
+    --ink: #222222; --muted: #5f5f5f; --grid: #E5E5E5; --paper: #FFFFFF; --card: #F7F7F5;
+    --neg: #E69F00; --pos: #0072B2;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --buy: #56B4E9; --rent: #E69F00; --accent: #2DBE92; --alert: #F07B3F;
+      --ink: #ECECEC; --muted: #A8A8A8; --grid: #3A3A3A; --paper: #17181A; --card: #202124;
+      --neg: #E69F00; --pos: #56B4E9;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink);
+         font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 30px; line-height: 1.2; margin: 0 0 8px; }
+  h2 { font-size: 22px; margin: 48px 0 6px; }
+  h3 { font-size: 17px; margin: 0 0 4px; }
+  p.lede { color: var(--muted); margin: 0 0 24px; max-width: 760px; }
+  .sub { color: var(--muted); font-size: 14px; margin: 0 0 12px; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 20px 0; }
+  .tile { background: var(--card); border-radius: 10px; padding: 14px 16px; }
+  .tile .v { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .tile .l { font-size: 13px; color: var(--muted); }
+  .card { background: var(--card); border-radius: 12px; padding: 18px 18px 12px; margin: 16px 0; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 10px; align-items: center; }
+  .seg button, .presets button {
+    font: inherit; font-size: 14px; padding: 6px 12px; border-radius: 8px; cursor: pointer;
+    border: 1px solid var(--grid); background: var(--paper); color: var(--ink); }
+  .seg button[aria-pressed="true"], .presets button.active { border-color: var(--buy); box-shadow: inset 0 0 0 1px var(--buy); font-weight: 600; }
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  svg text { fill: var(--muted); font-size: 12px; font-family: inherit; }
+  svg .lbl { fill: var(--ink); }
+  svg .grid { stroke: var(--grid); stroke-width: 1; }
+  svg .zero { stroke: var(--muted); stroke-width: 1.2; }
+  svg .hit { fill: transparent; cursor: pointer; }
+  svg .hit:focus { outline: none; }
+  svg .mark.hover, svg .hit:focus + .mark { opacity: 0.75; }
+  #tip { position: fixed; pointer-events: none; background: var(--paper); color: var(--ink);
+         border: 1px solid var(--grid); border-radius: 8px; padding: 8px 10px; font-size: 13px;
+         box-shadow: 0 4px 14px rgba(0,0,0,.15); display: none; max-width: 280px; z-index: 10; }
+  #tip .tv { font-weight: 700; font-size: 15px; }
+  #tip .tl { color: var(--muted); }
+  details { margin: 6px 0 4px; font-size: 14px; }
+  summary { cursor: pointer; color: var(--muted); }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; margin: 8px 0; }
+  th, td { padding: 5px 8px; border-bottom: 1px solid var(--grid); text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  th { font-weight: 600; }
+  .explorer { display: grid; grid-template-columns: minmax(260px, 1fr) minmax(260px, 1fr); gap: 20px; }
+  @media (max-width: 720px) { .explorer { grid-template-columns: 1fr; } }
+  .slider { margin: 10px 0 14px; }
+  .slider label { display: flex; justify-content: space-between; font-size: 14px; }
+  .slider label b { font-variant-numeric: tabular-nums; }
+  .slider input[type=range] { width: 100%; accent-color: var(--buy); }
+  .slider .rng { font-size: 12px; color: var(--muted); }
+  .flag { color: var(--alert); font-weight: 600; }
+  .out { background: var(--paper); border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; }
+  .out .big { font-size: 30px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .note { font-size: 13px; color: var(--muted); }
+  .warnbox { border-left: 4px solid var(--alert); padding: 8px 12px; background: var(--card); border-radius: 6px; font-size: 14px; }
+  footer { margin-top: 48px; font-size: 13px; color: var(--muted); }
+  a { color: var(--buy); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Buy or rent and invest? Five-year outcomes across US metros</h1>
+  <p class="lede">For each US metro and each purchase month from <span id="firstBuy"></span> to <span id="lastBuy"></span>, we compared buying a typical home with 20% down against renting there and investing the down payment, plus any monthly savings, in the S&amp;P 500. Every home was sold 5 years after purchase. The page is for a loan consultant and wealth management advisor.</p>
+
+  <div class="tiles" id="tiles"></div>
+
+  <div class="warnbox"><b>Read with care:</b> every 5-year window here ends between January 2020 and November 2026, so most of them include the 2020–2022 surge in home prices. The results describe this period, not buying versus renting in general.</div>
+
+  <!-- ===================== SCENARIO EXPLORER ===================== -->
+  <h2>Scenario explorer</h2>
+  <p class="sub">Move the sliders to describe a client's market. Both predictions come straight from the two fitted regressions. Values outside the range the models were fitted on are flagged, because predictions there are extrapolations.</p>
+  <div class="card">
+    <div class="controls presets" id="presets" role="group" aria-label="Client scenarios"></div>
+    <div class="explorer">
+      <div id="sliders"></div>
+      <div>
+        <div class="out">
+          <div class="note">OLS: predicted 5-year advantage of buying</div>
+          <div class="big" id="olsOut"></div>
+          <div class="note" id="olsNote"></div>
+        </div>
+        <div class="out">
+          <div class="note">Linear probability model: predicted chance that buying wins</div>
+          <div class="big" id="lpmOut"></div>
+          <div class="note" id="lpmNote"></div>
+        </div>
+        <div id="flags" class="note"></div>
+        <details><summary>Show the arithmetic</summary><table id="arith"></table></details>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== EDA ===================== -->
+  <h2>What the data show</h2>
+  <p class="sub">Each chart answers one sub-question. Hover or tab onto a mark for its numbers; every chart also has a table view.</p>
+
+  <div class="card">
+    <h3>1. Mortgage rate in the purchase month</h3>
+    <p class="sub">Grouped into 0.25-point rate bins.</p>
+    <div class="controls seg" data-chart="rate" role="group" aria-label="Measure">
+      <button aria-pressed="true" data-m="med">Median buy advantage ($)</button>
+      <button aria-pressed="false" data-m="win">Buy win rate (%)</button>
+    </div>
+    <div id="chRate"></div>
+    <details><summary>Table view</summary><table id="tbRate"></table></details>
+  </div>
+
+  <div class="card">
+    <h3>2. Price-to-rent ratio (home value ÷ one year of rent)</h3>
+    <p class="sub">Purchase months split into ten equal groups (deciles) by price-to-rent.</p>
+    <div class="controls seg" data-chart="dec" role="group" aria-label="Measure">
+      <button aria-pressed="true" data-m="win">Buy win rate (%)</button>
+      <button aria-pressed="false" data-m="med">Median buy advantage ($)</button>
+    </div>
+    <div id="chDec"></div>
+    <details><summary>Table view</summary><table id="tbDec"></table></details>
+  </div>
+
+  <div class="card">
+    <h3>3. Purchase year</h3>
+    <p class="sub">Homes bought that year and sold 5 years later.</p>
+    <div class="controls seg" data-chart="year" role="group" aria-label="Measure">
+      <button aria-pressed="true" data-m="med">Median buy advantage ($)</button>
+      <button aria-pressed="false" data-m="win">Buy win rate (%)</button>
+    </div>
+    <div id="chYear"></div>
+    <details><summary>Table view</summary><table id="tbYear"></table></details>
+  </div>
+
+  <div class="card">
+    <h3>4. Metro size</h3>
+    <p class="sub">Spread of the buy advantage by Zillow size rank. Box = middle half (25th–75th percentile), line = median, whiskers = 5th–95th percentile.</p>
+    <div id="chTier"></div>
+    <details><summary>Table view</summary><table id="tbTier"></table></details>
+  </div>
+
+  <div class="card">
+    <h3>Market backdrop, 2015–2026</h3>
+    <p class="sub">Pick one series. The shaded band marks the purchase months that have a 5-year outcome.</p>
+    <div class="controls seg" data-chart="back" role="group" aria-label="Series">
+      <button aria-pressed="true" data-m="zhvi">Median home value</button>
+      <button aria-pressed="false" data-m="zori">Median rent</button>
+      <button aria-pressed="false" data-m="rate">Mortgage rate</button>
+      <button aria-pressed="false" data-m="spx">S&amp;P 500</button>
+    </div>
+    <div id="chBack"></div>
+    <details><summary>Table view</summary><table id="tbBack"></table></details>
+  </div>
+
+  <div class="card">
+    <h3>How the values move together</h3>
+    <p class="sub">Pearson correlations. Blue = move together, orange = move in opposite directions.</p>
+    <div id="chCorr"></div>
+    <details><summary>Table view</summary><table id="tbCorr"></table></details>
+  </div>
+
+  <!-- ===================== MODELS ===================== -->
+  <h2>Model summary</h2>
+  <p class="sub">Both models are ordinary least squares (<code>lm()</code> in R) on all <span class="nModel"></span> purchase months, with the same four predictors. No train/test split, no automatic variable selection, and no capping of predicted probabilities.</p>
+  <div class="card">
+    <h3>Coefficients</h3>
+    <table id="tbCoef"></table>
+    <p class="note" id="fitNote"></p>
+  </div>
+  <div class="card">
+    <h3>Does the predicted chance match what happened?</h3>
+    <p class="sub">Purchase months grouped by the LPM's predicted probability (0.1-wide bins). Dots on the diagonal would mean a perfect match. Dot size shows how many months are in the bin.</p>
+    <div id="chCal"></div>
+    <details><summary>Table view</summary><table id="tbCal"></table></details>
+    <h3 style="margin-top:14px">Classification at a 0.5 cutoff</h3>
+    <table id="tbConf"></table>
+  </div>
+
+  <h2>How the outcome was calculated</h2>
+  <ul>
+    <li>Price = the metro's Zillow Home Value Index (ZHVI) in the purchase month. 20% down, 3% closing cost, 30-year fixed loan at that month's Freddie Mac rate.</li>
+    <li>Owner's monthly cost = mortgage payment + property tax (1.1% a year) + maintenance (1% a year), both of the purchase price. Insurance and HOA fees are not included.</li>
+    <li>Each month, whoever pays less (owner or renter, using the Zillow Observed Rent Index) invests the difference in the S&amp;P 500. The renter also invests the down payment and closing cost at the start.</li>
+    <li>After 60 months the home is sold at that month's ZHVI less 6% selling cost and the remaining loan is paid off. The S&amp;P 500 series is price only (no dividends).</li>
+    <li>Buy advantage = buyer's wealth − renter's wealth. "Buy wins" = advantage above $0.</li>
+  </ul>
+
+  <footer>
+    <p><b>Sources:</b> Zillow Research ZHVI and ZORI, metro level (<a href="https://www.zillow.com/research/data/">zillow.com/research/data</a>); Freddie Mac 30-year fixed rate, MORTGAGE30US (<a href="https://fred.stlouisfed.org/series/MORTGAGE30US">FRED</a>); S&amp;P 500 monthly average from Robert Shiller (<a href="http://www.econ.yale.edu/~shiller/data.htm">Yale</a>).</p>
+    <p>All numbers come from the R scripts in this repository (<code>run_all.R</code>). BUAN 314-370 course project.</p>
+  </footer>
+</main>
+<div id="tip" role="status"></div>
+
+<script id="data" type="application/json">
+{"source":"Zillow ZHVI and ZORI (metro), Freddie Mac PMMS via FRED (MORTGAGE30US), Shiller S&P 500 (Yale). Built by scripts/07_report_assets.R.","n_model":22160,"n_metros_model":331,"win_share":0.89413357,"median_adv":48112.08527033,"first_buy":"2015-01","last_buy":"2021-11","ols":{"coef":{"(Intercept)":35713.28170309,"mortgage30_rate":16448.18061757,"price_to_rent":-2183.32595995,"zhvi":-0.04433276,"SizeRank":-3.28454626},"r2":0.12289073,"rmse":46471.96748878},"lpm":{"coef":{"(Intercept)":1.12105701,"mortgage30_rate":0.05580409,"price_to_rent":-0.01659916,"zhvi":-5.43031023e-07,"SizeRank":-0.00011287},"r2":0.19979843,"accuracy":0.90338448,"baseline":0.89413357,"conf":[{"actual":0,"predicted":0,"n":327},{"actual":0,"predicted":1,"n":2019},{"actual":1,"predicted":0,"n":122},{"actual":1,"predicted":1,"n":19692}]},"ranges":{"mortgage30_rate":[2.67,4.855],"price_to_rent":[9.65533842,36.62952862],"zhvi":[72759.85766978,1315200.37662162],"SizeRank":[1,733]},"scenarios":[{"scenario":"1 Affordable mid-size metro buyer","zhvi":300000,"price_to_rent":15,"mortgage30_rate":4,"SizeRank":50,"pred_net_buy_advantage_dollars":55292.05815612,"pred_prob_buy_beats_rent":0.9267331,"extrapolation_flag":"in range"},{"scenario":"2 Mid-market large metro buyer","zhvi":450000,"price_to_rent":19,"mortgage30_rate":4.5,"SizeRank":15,"pred_net_buy_advantage_dollars":48247.88909183,"pred_prob_buy_beats_rent":0.81073435,"extrapolation_flag":"in range"},{"scenario":"3 High-cost coastal buyer (higher-rate today)","zhvi":900000,"price_to_rent":28,"mortgage30_rate":6.5,"SizeRank":2,"pred_net_buy_advantage_dollars":41587.27183148,"pred_prob_buy_beats_rent":0.53005345,"extrapolation_flag":"mortgage30_rate 6.5 outside 2.67-4.855"}],"by_rate":[{"rate_bin":2.5,"n":292,"median_net_buy_advantage":48951.27211287,"buy_win_rate_pct":87.32876712,"p10_net":-12011.93419931,"p90_net":88722.08769902},{"rate_bin":2.75,"n":3322,"median_net_buy_advantage":38885.00078559,"buy_win_rate_pct":80.58398555,"p10_net":-42368.29718723,"p90_net":82869.70866967},{"rate_bin":3,"n":1831,"median_net_buy_advantage":38816.51422678,"buy_win_rate_pct":78.9186237,"p10_net":-42146.32859664,"p90_net":82960.35329962},{"rate_bin":3.25,"n":2124,"median_net_buy_advantage":45952.21904404,"buy_win_rate_pct":90.44256121,"p10_net":1042.45039972,"p90_net":94755.12067028},{"rate_bin":3.5,"n":3492,"median_net_buy_advantage":44244.83525959,"buy_win_rate_pct":89.69072165,"p10_net":-914.0807271,"p90_net":95318.7424461},{"rate_bin":3.75,"n":4395,"median_net_buy_advantage":52391.9627511,"buy_win_rate_pct":92.55972696,"p10_net":7645.36297436,"p90_net":124165.10370073},{"rate_bin":4,"n":2799,"median_net_buy_advantage":50644.3786738,"buy_win_rate_pct":93.21186138,"p10_net":7729.19381518,"p90_net":111920.96855395},{"rate_bin":4.25,"n":1672,"median_net_buy_advantage":59324.77620169,"buy_win_rate_pct":94.31818182,"p10_net":14249.80899427,"p90_net":115154.33382369},{"rate_bin":4.5,"n":1673,"median_net_buy_advantage":61125.51009862,"buy_win_rate_pct":95.51703527,"p10_net":18400.39811,"p90_net":115091.32974172},{"rate_bin":4.75,"n":560,"median_net_buy_advantage":59980.97187319,"buy_win_rate_pct":95,"p10_net":17876.25979034,"p90_net":112700.63521149}],"by_decile":[{"ptr_decile":1,"ptr_min":9.65533842,"ptr_max":12.81914496,"n":2216,"median_net_buy_advantage":51540.1812571,"buy_win_rate_pct":99.81949458,"p10_net":27890.29701709,"p90_net":92355.79269923},{"ptr_decile":2,"ptr_min":12.81946436,"ptr_max":13.81162752,"n":2216,"median_net_buy_advantage":49340.95772533,"buy_win_rate_pct":98.55595668,"p10_net":21340.35530909,"p90_net":91924.45875589},{"ptr_decile":3,"ptr_min":13.81183947,"ptr_max":14.80435168,"n":2216,"median_net_buy_advantage":49582.35924013,"buy_win_rate_pct":95.03610108,"p10_net":13712.39159054,"p90_net":89964.9416132},{"ptr_decile":4,"ptr_min":14.80454233,"ptr_max":15.49645638,"n":2216,"median_net_buy_advantage":51989.28550917,"buy_win_rate_pct":92.10288809,"p10_net":5998.44999531,"p90_net":108100.18599238},{"ptr_decile":5,"ptr_min":15.49647507,"ptr_max":16.32133586,"n":2216,"median_net_buy_advantage":49865.74018134,"buy_win_rate_pct":94.53971119,"p10_net":10562.64264315,"p90_net":105141.95253655},{"ptr_decile":6,"ptr_min":16.32154527,"ptr_max":17.27669733,"n":2216,"median_net_buy_advantage":48699.72055329,"buy_win_rate_pct":94.49458484,"p10_net":9556.8122091,"p90_net":99023.80769839},{"ptr_decile":7,"ptr_min":17.27673302,"ptr_max":18.57294234,"n":2216,"median_net_buy_advantage":51902.1439042,"buy_win_rate_pct":95.84837545,"p10_net":12116.33218136,"p90_net":103584.02079633},{"ptr_decile":8,"ptr_min":18.57357777,"ptr_max":20.02320882,"n":2216,"median_net_buy_advantage":51123.57015789,"buy_win_rate_pct":90.97472924,"p10_net":2769.94016506,"p90_net":107369.51530557},{"ptr_decile":9,"ptr_min":20.02323206,"ptr_max":22.97761927,"n":2216,"median_net_buy_advantage":43812.68232829,"buy_win_rate_pct":81.22743682,"p10_net":-21137.66039165,"p90_net":122882.55921475},{"ptr_decile":10,"ptr_min":22.9777844,"ptr_max":36.62952862,"n":2216,"median_net_buy_advantage":3177.1468078,"buy_win_rate_pct":51.53429603,"p10_net":-108834.75575343,"p90_net":118552.31675901}],"by_year":[{"purchase_year":2015,"n":2565,"median_net_buy_advantage":31951.46301613,"buy_win_rate_pct":88.88888889,"p10_net":-2314.00188795,"p90_net":72062.71397668},{"purchase_year":2016,"n":2878,"median_net_buy_advantage":33593.31238664,"buy_win_rate_pct":86.86587908,"p10_net":-5194.85951425,"p90_net":80244.29875321},{"purchase_year":2017,"n":3127,"median_net_buy_advantage":66230.75287736,"buy_win_rate_pct":97.28173969,"p10_net":24695.83897458,"p90_net":138970.92625153},{"purchase_year":2018,"n":3330,"median_net_buy_advantage":62903.2895065,"buy_win_rate_pct":95.94594595,"p10_net":21450.27812755,"p90_net":117313.41122305},{"purchase_year":2019,"n":3393,"median_net_buy_advantage":57264.78059394,"buy_win_rate_pct":92.30769231,"p10_net":8761.8833822,"p90_net":108741.84246316},{"purchase_year":2020,"n":3432,"median_net_buy_advantage":53166.19612792,"buy_win_rate_pct":89.5979021,"p10_net":-1726.14415557,"p90_net":101373.53544581},{"purchase_year":2021,"n":3435,"median_net_buy_advantage":32236.60893622,"buy_win_rate_pct":75.40029112,"p10_net":-58902.20465394,"p90_net":71530.0903433}],"by_tier":[{"size_tier":"Top 50 metros","n":4066,"p05":-37989.20172504,"p25":27733.71840845,"med":50851.96591006,"p75":72662.93817085,"p95":128817.72822814,"share_loss":0.11657649},{"size_tier":"Metros 51-200","n":11139,"p05":-22466.6891195,"p25":27178.1080506,"med":48173.50546751,"p75":72956.75049783,"p95":119481.19469049,"share_loss":0.09605889},{"size_tier":"Metros 201+","n":6955,"p05":-28915.1013723,"p25":22285.16426343,"med":46493.39892923,"p75":75801.07023167,"p95":127148.87880077,"share_loss":0.11531272}],"corr":[{"variable":"net_buy_advantage_dollars","net_buy_advantage_dollars":1,"buy_beats_rent":0.63589982,"mortgage30_rate":0.2205854,"price_to_rent":-0.28530831,"zhvi":-0.28130288,"SizeRank":-0.01407863},{"variable":"buy_beats_rent","net_buy_advantage_dollars":0.63589982,"buy_beats_rent":1,"mortgage30_rate":0.15788335,"price_to_rent":-0.41129444,"zhvi":-0.41303055,"SizeRank":-0.03388757},{"variable":"mortgage30_rate","net_buy_advantage_dollars":0.2205854,"buy_beats_rent":0.15788335,"mortgage30_rate":1,"price_to_rent":-0.10270093,"zhvi":-0.1379541,"SizeRank":-0.05153915},{"variable":"price_to_rent","net_buy_advantage_dollars":-0.28530831,"buy_beats_rent":-0.41129444,"mortgage30_rate":-0.10270093,"price_to_rent":1,"zhvi":0.81369114,"SizeRank":0.05821264},{"variable":"zhvi","net_buy_advantage_dollars":-0.28130288,"buy_beats_rent":-0.41303055,"mortgage30_rate":-0.1379541,"price_to_rent":0.81369114,"zhvi":1,"SizeRank":-0.10909418},{"variable":"SizeRank","net_buy_advantage_dollars":-0.01407863,"buy_beats_rent":-0.03388757,"mortgage30_rate":-0.05153915,"price_to_rent":0.05821264,"zhvi":-0.10909418,"SizeRank":1}],"calibration":[{"bin":-0.1,"n":5,"mean_prob":-0.01692275,"actual_share":0},{"bin":0,"n":8,"mean_prob":0.0379149,"actual_share":0},{"bin":0.1,"n":17,"mean_prob":0.17001021,"actual_share":0},{"bin":0.2,"n":39,"mean_prob":0.23572145,"actual_share":0.02564103},{"bin":0.3,"n":64,"mean_prob":0.36047219,"actual_share":0.265625},{"bin":0.4,"n":316,"mean_prob":0.45528876,"actual_share":0.32911392},{"bin":0.5,"n":523,"mean_prob":0.55802589,"actual_share":0.41300191},{"bin":0.6,"n":999,"mean_prob":0.65068752,"actual_share":0.57757758},{"bin":0.7,"n":2214,"mean_prob":0.75999279,"actual_share":0.81165312},{"bin":0.8,"n":5122,"mean_prob":0.85525662,"actual_share":0.92600547},{"bin":0.9,"n":8197,"mean_prob":0.95225969,"actual_share":0.94973771},{"bin":1,"n":4551,"mean_prob":1.03430906,"actual_share":0.98198198},{"bin":1.1,"n":105,"mean_prob":1.11248092,"actual_share":1}],"backdrop":[{"date":"2015-01","metros":208,"zhvi":171383.51848229,"zori":913.54640622,"rate":3.66,"spx":2028.18},{"date":"2015-02","metros":210,"zhvi":172236.30910088,"zori":920.12949149,"rate":3.725,"spx":2082.2},{"date":"2015-03","metros":213,"zhvi":172680.33774538,"zori":940.34421763,"rate":3.765,"spx":2079.99},{"date":"2015-04","metros":218,"zhvi":173135.05894696,"zori":937.64476084,"rate":3.67,"spx":2094.86},{"date":"2015-05","metros":218,"zhvi":173809.04673213,"zori":942.58896264,"rate":3.845,"spx":2111.94},{"date":"2015-06","metros":220,"zhvi":174536.97745248,"zori":943.3041701,"rate":4.01,"spx":2099.29},{"date":"2015-07","metros":219,"zhvi":175313.34302724,"zori":945.30951946,"rate":4.04,"spx":2094.14},{"date":"2015-08","metros":220,"zhvi":175722.52285137,"zori":943.81898994,"rate":3.92,"spx":2039.87},{"date":"2015-09","metros":221,"zhvi":177031.77476779,"zori":947.84847803,"rate":3.895,"spx":1944.41},{"date":"2015-10","metros":222,"zhvi":178478.77899712,"zori":946.860975,"rate":3.79,"spx":2024.81},{"date":"2015-11","metros":223,"zhvi":179629.74014734,"zori":950.89625504,"rate":3.96,"spx":2080.62},{"date":"2015-12","metros":227,"zhvi":180526.25773201,"zori":953.53819101,"rate":3.96,"spx":2054.08},{"date":"2016-01","metros":230,"zhvi":181436.36337114,"zori":957.23818461,"rate":3.865,"spx":1918.6},{"date":"2016-02","metros":229,"zhvi":182499.00080962,"zori":962.30671994,"rate":3.65,"spx":1904.42},{"date":"2016-03","metros":232,"zhvi":183669.35115473,"zori":962.40393761,"rate":3.71,"spx":2021.95},{"date":"2016-04","metros":237,"zhvi":184395.69491451,"zori":962.5669906,"rate":3.59,"spx":2075.54},{"date":"2016-05","metros":250,"zhvi":183116.98121415,"zori":958.55315534,"rate":3.595,"spx":2065.55},{"date":"2016-06","metros":252,"zhvi":184563.03639982,"zori":960.98462649,"rate":3.56,"spx":2083.89},{"date":"2016-07","metros":254,"zhvi":184674.12680258,"zori":965.50552156,"rate":3.435,"spx":2148.9},{"date":"2016-08","metros":256,"zhvi":185779.80552141,"zori":968.28718594,"rate":3.43,"spx":2170.95},{"date":"2016-09","metros":256,"zhvi":185951.88046736,"zori":975.14582488,"rate":3.46,"spx":2157.69},{"date":"2016-10","metros":255,"zhvi":187111.9305571,"zori":969.79223695,"rate":3.47,"spx":2143.02},{"date":"2016-11","metros":256,"zhvi":187626.59364207,"zori":961.85834604,"rate":3.755,"spx":2164.99},{"date":"2016-12","metros":260,"zhvi":185873.33171349,"zori":961.58202067,"rate":4.16,"spx":2246.63},{"date":"2017-01","metros":263,"zhvi":184793.89434782,"zori":959.04032416,"rate":4.155,"spx":2275.12},{"date":"2017-02","metros":263,"zhvi":186662.22731921,"zori":968.69000051,"rate":4.165,"spx":2329.91},{"date":"2017-03","metros":264,"zhvi":186551.35923404,"zori":973.83193571,"rate":4.21,"spx":2366.82},{"date":"2017-04","metros":265,"zhvi":189237.80296404,"zori":984.20424888,"rate":4.055,"spx":2359.31},{"date":"2017-05","metros":267,"zhvi":190071.2074106,"zori":988.14891926,"rate":4.02,"spx":2395.35},{"date":"2017-06","metros":269,"zhvi":188833.42795271,"zori":988.13455575,"rate":3.9,"spx":2433.99},{"date":"2017-07","metros":270,"zhvi":189471.27209731,"zori":991.20830206,"rate":3.96,"spx":2454.1},{"date":"2017-08","metros":269,"zhvi":190337.14887292,"zori":996.18576476,"rate":3.89,"spx":2456.22},{"date":"2017-09","metros":272,"zhvi":191114.07054773,"zori":989.17305776,"rate":3.805,"spx":2492.84},{"date":"2017-10","metros":275,"zhvi":191489.79106235,"zori":986.81430454,"rate":3.895,"spx":2557},{"date":"2017-11","metros":276,"zhvi":192336.13334976,"zori":992.47147501,"rate":3.92,"spx":2593.61},{"date":"2017-12","metros":278,"zhvi":193259.07505548,"zori":991.38367036,"rate":3.94,"spx":2664.34},{"date":"2018-01","metros":279,"zhvi":193760.782718,"zori":994.2060086,"rate":4.015,"spx":2789.8},{"date":"2018-02","metros":281,"zhvi":194856.4102173,"zori":1000.3408639,"rate":4.35,"spx":2705.16},{"date":"2018-03","metros":282,"zhvi":196209.48299939,"zori":1003.54129263,"rate":4.44,"spx":2702.77},{"date":"2018-04","metros":283,"zhvi":195657.89659495,"zori":1006.65461737,"rate":4.445,"spx":2653.63},{"date":"2018-05","metros":287,"zhvi":195408.73018627,"zori":1005.04354321,"rate":4.56,"spx":2701.49},{"date":"2018-06","metros":286,"zhvi":197375.73469953,"zori":1009.63125841,"rate":4.56,"spx":2754.35},{"date":"2018-07","metros":288,"zhvi":197638.85807821,"zori":1012.83468885,"rate":4.525,"spx":2793.64},{"date":"2018-08","metros":288,"zhvi":198917.24323041,"zori":1013.99634988,"rate":4.53,"spx":2857.82},{"date":"2018-09","metros":288,"zhvi":199639.30051144,"zori":1012.11821577,"rate":4.625,"spx":2901.5},{"date":"2018-10","metros":289,"zhvi":200659.9843524,"zori":1007.24664694,"rate":4.855,"spx":2785.46},{"date":"2018-11","metros":288,"zhvi":201069.94228601,"zori":1007.19543235,"rate":4.83,"spx":2723.23},{"date":"2018-12","metros":288,"zhvi":201805.50745042,"zori":1006.98123996,"rate":4.625,"spx":2567.31},{"date":"2019-01","metros":294,"zhvi":202668.77790446,"zori":1012.07889168,"rate":4.45,"spx":2607.39},{"date":"2019-02","metros":293,"zhvi":203536.12252755,"zori":1020.99860123,"rate":4.36,"spx":2754.86},{"date":"2019-03","metros":295,"zhvi":204997.23311976,"zori":1028.74307001,"rate":4.295,"spx":2803.98},{"date":"2019-04","metros":297,"zhvi":205814.71195828,"zori":1036.88869346,"rate":4.145,"spx":2903.8},{"date":"2019-05","metros":297,"zhvi":206425.00476631,"zori":1037.63247927,"rate":4.07,"spx":2854.71},{"date":"2019-06","metros":297,"zhvi":206956.85732094,"zori":1041.86097218,"rate":3.82,"spx":2890.17},{"date":"2019-07","metros":297,"zhvi":207460.78185986,"zori":1045.78537999,"rate":3.75,"spx":2996.11363636},{"date":"2019-08","metros":296,"zhvi":208994.95326268,"zori":1047.39680701,"rate":3.6,"spx":2897.49818182},{"date":"2019-09","metros":297,"zhvi":209725.29769849,"zori":1045.31795394,"rate":3.6,"spx":2982.156},{"date":"2019-10","metros":297,"zhvi":211719.885283,"zori":1042.231956,"rate":3.69,"spx":2977.68},{"date":"2019-11","metros":296,"zhvi":212008.62681702,"zori":1043.46378251,"rate":3.685,"spx":3104.9045},{"date":"2019-12","metros":297,"zhvi":213955.08131753,"zori":1052.49533246,"rate":3.73,"spx":3176.74952381},{"date":"2020-01","metros":297,"zhvi":214982.91845754,"zori":1057.06530678,"rate":3.64,"spx":3278.20285714},{"date":"2020-02","metros":297,"zhvi":214997.11995173,"zori":1063.9220253,"rate":3.46,"spx":3277.31421053},{"date":"2020-03","metros":297,"zhvi":215705.65328952,"zori":1067.52623222,"rate":3.43,"spx":2652.39363636},{"date":"2020-04","metros":298,"zhvi":216268.78945298,"zori":1071.33136756,"rate":3.33,"spx":2761.9752381},{"date":"2020-05","metros":299,"zhvi":217618.55979568,"zori":1075.11240819,"rate":3.25,"spx":2919.615},{"date":"2020-06","metros":299,"zhvi":218990.25817547,"zori":1087.29645395,"rate":3.155,"spx":3104.66090909},{"date":"2020-07","metros":298,"zhvi":219085.83546825,"zori":1095.18819814,"rate":3.01,"spx":3207.61909091},{"date":"2020-08","metros":298,"zhvi":219070.04615867,"zori":1092.79521711,"rate":2.935,"spx":3391.71},{"date":"2020-09","metros":299,"zhvi":221671.41944242,"zori":1103.2143748,"rate":2.885,"spx":3365.51666667},{"date":"2020-10","metros":301,"zhvi":224220.20466061,"zori":1103.83349177,"rate":2.81,"spx":3418.70136364},{"date":"2020-11","metros":302,"zhvi":227455.860116,"zori":1107.87571002,"rate":2.75,"spx":3548.9925},{"date":"2020-12","metros":304,"zhvi":230355.83381258,"zori":1114.00908663,"rate":2.67,"spx":3695.31},{"date":"2021-01","metros":310,"zhvi":232620.97208975,"zori":1116.28222021,"rate":2.75,"spx":3793.74842105},{"date":"2021-02","metros":312,"zhvi":236161.7661943,"zori":1127.79387597,"rate":2.77,"spx":3883.43210526},{"date":"2021-03","metros":317,"zhvi":241373.38282042,"zori":1136.6851574,"rate":3.07,"spx":3910.50826087},{"date":"2021-04","metros":316,"zhvi":242671.79287484,"zori":1147.51384951,"rate":3.04,"spx":4141.17619048},{"date":"2021-05","metros":321,"zhvi":245798.15948602,"zori":1163.86916291,"rate":2.955,"spx":4167.8495},{"date":"2021-06","metros":324,"zhvi":248704.0534781,"zori":1182.96164003,"rate":2.975,"spx":4238.48954545},{"date":"2021-07","metros":325,"zhvi":252070.85054045,"zori":1198.69387787,"rate":2.88,"spx":4363.71285714},{"date":"2021-08","metros":327,"zhvi":254305.91191592,"zori":1209.01341533,"rate":2.865,"spx":4454.20636364},{"date":"2021-09","metros":329,"zhvi":256767.57079385,"zori":1223.91658135,"rate":2.88,"spx":4445.54333333},{"date":"2021-10","metros":333,"zhvi":258119.11995853,"zori":1232.69185524,"rate":3.07,"spx":4460.70714286},{"date":"2021-11","metros":338,"zhvi":259890.8801875,"zori":1228.21437504,"rate":3.095,"spx":4667.38666667},{"date":"2021-12","metros":344,"zhvi":258361.68651297,"zori":1230.40435096,"rate":3.11,"spx":4674.77272727},{"date":"2022-01","metros":362,"zhvi":261789.76503986,"zori":1224.75840321,"rate":3.5,"spx":4573.8155},{"date":"2022-02","metros":372,"zhvi":266674.1144785,"zori":1231.05865067,"rate":3.79,"spx":4435.98052632},{"date":"2022-03","metros":378,"zhvi":272324.87909261,"zori":1239.15299326,"rate":4.16,"spx":4391.26521739},{"date":"2022-04","metros":385,"zhvi":275842.67688498,"zori":1254.13840964,"rate":5.05,"spx":4391.296},{"date":"2022-05","metros":394,"zhvi":278445.71388497,"zori":1274.30523303,"rate":5.26,"spx":4040.36},{"date":"2022-06","metros":398,"zhvi":281081.49067105,"zori":1282.91264409,"rate":5.7,"spx":3898.94666667},{"date":"2022-07","metros":402,"zhvi":281721.47398675,"zori":1292.28397008,"rate":5.405,"spx":3911.7295},{"date":"2022-08","metros":404,"zhvi":282545.72422694,"zori":1306.16245506,"rate":5.175,"spx":4158.56304348},{"date":"2022-09","metros":405,"zhvi":280316.34303123,"zori":1296.7605576,"rate":6.02,"spx":3850.52047619},{"date":"2022-10","metros":407,"zhvi":279428.03534202,"zori":1312.45796124,"rate":6.93,"spx":3726.05095238},{"date":"2022-11","metros":413,"zhvi":277967.33408113,"zori":1298.12538652,"rate":6.78,"spx":3917.48857143},{"date":"2022-12","metros":421,"zhvi":277561.40733402,"zori":1295.65280006,"rate":6.33,"spx":3912.38095238},{"date":"2023-01","metros":430,"zhvi":274711.0073856,"zori":1292.92066876,"rate":6.24,"spx":3960.6565},{"date":"2023-02","metros":437,"zhvi":273699.01890473,"zori":1286.14831781,"rate":6.22,"spx":4079.68473684},{"date":"2023-03","metros":446,"zhvi":274388.46610434,"zori":1292.96947762,"rate":6.6,"spx":3968.55913043},{"date":"2023-04","metros":459,"zhvi":274638.40856039,"zori":1296.33993847,"rate":6.335,"spx":4121.46736842},{"date":"2023-05","metros":476,"zhvi":275520.28089652,"zori":1305.77578096,"rate":6.39,"spx":4146.17318182},{"date":"2023-06","metros":479,"zhvi":276648.41581104,"zori":1307.79154916,"rate":6.71,"spx":4345.37285714},{"date":"2023-07","metros":479,"zhvi":278745.1559701,"zori":1313.80467035,"rate":6.81,"spx":4508.0755},{"date":"2023-08","metros":483,"zhvi":277711.53113167,"zori":1311.41770214,"rate":7.09,"spx":4457.35869565},{"date":"2023-09","metros":482,"zhvi":281226.41576991,"zori":1312.46137228,"rate":7.185,"spx":4409.095},{"date":"2023-10","metros":488,"zhvi":277165.62307978,"zori":1315.2079446,"rate":7.6,"spx":4269.40090909},{"date":"2023-11","metros":493,"zhvi":276135.47066591,"zori":1312.55468166,"rate":7.44,"spx":4460.06333333},{"date":"2023-12","metros":493,"zhvi":276394.47291404,"zori":1314.51071439,"rate":6.81,"spx":4685.0515},{"date":"2024-01","metros":502,"zhvi":276475.68679656,"zori":1311.94415503,"rate":6.64,"spx":4815.61391304},{"date":"2024-02","metros":512,"zhvi":276363.81301903,"zori":1314.70793484,"rate":6.77,"spx":5011.9615},{"date":"2024-03","metros":512,"zhvi":278109.32470173,"zori":1325.32832903,"rate":6.83,"spx":5170.5725},{"date":"2024-04","metros":520,"zhvi":279461.86748636,"zori":1330.43980099,"rate":6.99,"spx":5112.49272727},{"date":"2024-05","metros":525,"zhvi":279916.80706738,"zori":1336.0841832,"rate":7.03,"spx":5235.22545455},{"date":"2024-06","metros":530,"zhvi":279687.89502248,"zori":1341.82782934,"rate":6.91,"spx":5415.14052632},{"date":"2024-07","metros":537,"zhvi":279359.99006614,"zori":1345.73374664,"rate":6.835,"spx":5538.00454545},{"date":"2024-08","metros":539,"zhvi":279459.79598427,"zori":1349.23390999,"rate":6.47,"spx":5478.21454545},{"date":"2024-09","metros":541,"zhvi":279800.83660088,"zori":1350.2999476,"rate":6.145,"spx":5621.2605},{"date":"2024-10","metros":542,"zhvi":281308.16451334,"zori":1352.63705038,"rate":6.44,"spx":5792.31956522},{"date":"2024-11","metros":548,"zhvi":280929.40096168,"zori":1347.92889203,"rate":6.8,"spx":5929.916},{"date":"2024-12","metros":549,"zhvi":282327.46201614,"zori":1354.29205295,"rate":6.705,"spx":6010.90857143},{"date":"2025-01","metros":564,"zhvi":282763.50244735,"zori":1357.29953747,"rate":6.95,"spx":5979.5155},{"date":"2025-02","metros":568,"zhvi":284872.25747372,"zori":1361.18685161,"rate":6.86,"spx":6038.69},{"date":"2025-03","metros":576,"zhvi":285277.73149234,"zori":1365.36301154,"rate":6.65,"spx":5683.98333333},{"date":"2025-04","metros":576,"zhvi":285248.42636705,"zori":1375.01781165,"rate":6.725,"spx":5369.49571429},{"date":"2025-05","metros":583,"zhvi":283826.01509448,"zori":1378.64663461,"rate":6.81,"spx":5810.91952381},{"date":"2025-06","metros":584,"zhvi":283744.00571545,"zori":1379.35227142,"rate":6.825,"spx":6029.9515},{"date":"2025-07","metros":585,"zhvi":283638.08600905,"zori":1387.43725607,"rate":6.72,"spx":6296.49818182},{"date":"2025-08","metros":588,"zhvi":283818.62425193,"zori":1390.45685509,"rate":6.58,"spx":6408.94952381},{"date":"2025-09","metros":590,"zhvi":284678.1945942,"zori":1386.42412038,"rate":6.325,"spx":6584.01809524},{"date":"2025-10","metros":595,"zhvi":284436.69282745,"zori":1390.43215817,"rate":6.27,"spx":6735.69173913},{"date":"2025-11","metros":600,"zhvi":285074.5401489,"zori":1386.75369018,"rate":6.235,"spx":6740.88578947},{"date":"2025-12","metros":605,"zhvi":284371.89337751,"zori":1382.65363912,"rate":6.19,"spx":6853.02545455},{"date":"2026-01","metros":615,"zhvi":283144.39009411,"zori":1388.93531631,"rate":6.095,"spx":6929.122},{"date":"2026-02","metros":617,"zhvi":283799.6668661,"zori":1389.10470687,"rate":6.05,"spx":6893.80631579},{"date":"2026-03","metros":627,"zhvi":285421.48606329,"zori":1400.90202196,"rate":6.165,"spx":6654.41909091},{"date":"2026-04","metros":630,"zhvi":281082.46213039,"zori":1394.29680847,"rate":6.3,"spx":6957.00761905},{"date":"2026-05","metros":642,"zhvi":280803.99774553,"zori":1397.17584316,"rate":6.44,"spx":7412.5515},{"date":"2026-06","metros":637,"zhvi":281969.82848039,"zori":1403.67281053,"rate":6.485,"spx":7450.03285714},{"date":"2026-07","metros":655,"zhvi":280752.73800521,"zori":1400.62250672,"rate":6.55,"spx":7481.33909091},{"date":"2026-08","metros":662,"zhvi":280089.1530584,"zori":1405.04742982,"rate":6.665,"spx":7711.32333333},{"date":"2026-09","metros":671,"zhvi":278361.2073544,"zori":1404.85193307,"rate":6.855,"spx":7669.41428571},{"date":"2026-10","metros":678,"zhvi":276485.9524193,"zori":1403.45326545,"rate":7.32,"spx":7726.69272727},{"date":"2026-11","metros":705,"zhvi":272590.88240306,"zori":1389.88497467,"rate":7.195,"spx":7390.204}]}
+</script>
+
+<script>
+"use strict";
+// ---------------------------------------------------------------------------
+// DATA AND FORMATTERS
+// ---------------------------------------------------------------------------
+const D = JSON.parse(document.getElementById("data").textContent);
+const fmtUSD = v => (v < 0 ? "-$" : "$") + Math.round(Math.abs(v)).toLocaleString("en-US");
+const fmtUSDk = v => v === 0 ? "$0" : (v < 0 ? "-$" : "$") + Math.round(Math.abs(v) / 1000).toLocaleString("en-US") + "k";
+const fmtPct = (v, d = 1) => v.toFixed(d) + "%";
+const fmtN = v => Math.round(v).toLocaleString("en-US");
+const monthName = ym => { const [y, m] = ym.split("-"); return new Date(+y, +m - 1, 1).toLocaleString("en-US", { month: "long", year: "numeric" }); };
+const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const NS = "http://www.w3.org/2000/svg";
+
+function el(tag, attrs = {}, parent = null, text = null) {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (text !== null) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function h(tag, text, parent) { const e = document.createElement(tag); if (text !== null && text !== undefined) e.textContent = text; if (parent) parent.appendChild(e); return e; }
+
+// TOOLTIP: VALUES LEAD, LABELS FOLLOW. TEXT ONLY (textContent).
+const tip = document.getElementById("tip");
+function showTip(evt, value, lines) {
+  tip.replaceChildren();
+  h("div", value, tip).className = "tv";
+  for (const l of lines) h("div", l, tip).className = "tl";
+  tip.style.display = "block";
+  let x, y;
+  if (evt.clientX !== undefined && evt.type !== "focus") { x = evt.clientX; y = evt.clientY; }
+  else { const r = evt.target.getBoundingClientRect(); x = r.left + r.width / 2; y = r.top; }
+  const w = tip.offsetWidth, ht = tip.offsetHeight;
+  tip.style.left = Math.min(window.innerWidth - w - 8, Math.max(8, x + 12)) + "px";
+  tip.style.top = Math.max(8, y - ht - 12) + "px";
+}
+function hideTip() { tip.style.display = "none"; }
+function bindTip(hit, mark, valueFn, linesFn) {
+  hit.setAttribute("tabindex", "0");
+  hit.setAttribute("role", "img");
+  hit.setAttribute("aria-label", valueFn() + ". " + linesFn().join(". "));
+  const on = e => { if (mark) mark.classList.add("hover"); showTip(e, valueFn(), linesFn()); };
+  const off = () => { if (mark) mark.classList.remove("hover"); hideTip(); };
+  hit.addEventListener("pointermove", on); hit.addEventListener("focus", on);
+  hit.addEventListener("pointerleave", off); hit.addEventListener("blur", off);
+}
+
+// NICE AXIS TICKS
+function ticks(lo, hi, n = 5) {
+  const span = hi - lo, step0 = span / n, mag = Math.pow(10, Math.floor(Math.log10(step0)));
+  const step = [1, 2, 2.5, 5, 10].map(s => s * mag).find(s => span / s <= n) || 10 * mag;
+  const out = []; for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) out.push(+v.toFixed(10));
+  return out;
+}
+function frame(container, W, H, m) {
+  container.replaceChildren();
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "group" }, container);
+  return { svg, W, H, m, iw: W - m.l - m.r, ih: H - m.t - m.b };
+}
+function yAxis(f, lo, hi, fmt, label) {
+  const y = v => f.m.t + f.ih * (1 - (v - lo) / (hi - lo));
+  for (const t of ticks(lo, hi)) {
+    if (t > 100 && fmt(t).endsWith("%")) continue;
+    el("line", { x1: f.m.l, x2: f.W - f.m.r, y1: y(t), y2: y(t), class: t === 0 ? "zero" : "grid" }, f.svg);
+    el("text", { x: f.m.l - 8, y: y(t) + 4, "text-anchor": "end" }, f.svg, fmt(t));
+  }
+  if (label) el("text", { x: f.m.l, y: f.m.t - 12, "text-anchor": "start" }, f.svg, label);
+  return y;
+}
+function table(id, headers, rows) {
+  const t = document.getElementById(id); t.replaceChildren();
+  const tr = h("tr", null, h("thead", null, t)); headers.forEach(x => h("th", x, tr));
+  const tb = h("tbody", null, t);
+  rows.forEach(r => { const row = h("tr", null, tb); r.forEach(c => h("td", c, row)); });
+}
+function segmented(name, draw) {
+  const group = document.querySelector(`.seg[data-chart="${name}"]`);
+  group.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    group.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+    draw(b.dataset.m);
+  });
+  draw(group.querySelector('[aria-pressed="true"]').dataset.m);
+}
+
+// ---------------------------------------------------------------------------
+// HEADLINE TILES
+// ---------------------------------------------------------------------------
+document.getElementById("firstBuy").textContent = monthName(D.first_buy);
+document.getElementById("lastBuy").textContent = monthName(D.last_buy);
+document.querySelectorAll(".nModel").forEach(e => e.textContent = fmtN(D.n_model));
+const nWins = D.lpm.conf.filter(c => c.actual === 1).reduce((a, c) => a + c.n, 0);
+[
+  [fmtN(D.n_model), `metro purchase months (${D.n_metros_model} metros)`],
+  [fmtPct(100 * D.win_share), `buying won (${fmtN(nWins)} of ${fmtN(D.n_model)})`],
+  [fmtUSD(D.median_adv), `median 5-year buy advantage (n = ${fmtN(D.n_model)})`],
+  [D.ols.r2.toFixed(3), "OLS R² (dollar advantage)"],
+  [fmtPct(100 * D.lpm.accuracy), `LPM accuracy vs. ${fmtPct(100 * D.lpm.baseline)} for always "buy"`]
+].forEach(([v, l]) => { const t = h("div", null, document.getElementById("tiles")); t.className = "tile"; h("div", v, t).className = "v"; h("div", l, t).className = "l"; });
+
+// ---------------------------------------------------------------------------
+// SCENARIO EXPLORER (USES THE FITTED COEFFICIENTS FROM R)
+// ---------------------------------------------------------------------------
+const VARS = [
+  { key: "mortgage30_rate", label: "Mortgage rate (%)", min: 2, max: 8, step: 0.05, fmt: v => v.toFixed(2) + "%" },
+  { key: "price_to_rent", label: "Price-to-rent ratio", min: 8, max: 40, step: 0.5, fmt: v => v.toFixed(1) },
+  { key: "zhvi", label: "Home value", min: 50000, max: 1500000, step: 5000, fmt: fmtUSD },
+  { key: "SizeRank", label: "Metro size rank (1 = largest)", min: 1, max: 900, step: 1, fmt: v => String(Math.round(v)) }
+];
+const state = {};
+const slidersBox = document.getElementById("sliders");
+VARS.forEach(v => {
+  const wrap = h("div", null, slidersBox); wrap.className = "slider";
+  const lab = h("label", null, wrap); lab.htmlFor = "s_" + v.key;
+  h("span", v.label, lab); v.out = h("b", "", lab);
+  const inp = h("input", null, wrap);
+  Object.assign(inp, { type: "range", id: "s_" + v.key, min: v.min, max: v.max, step: v.step });
+  const r = D.ranges[v.key];
+  v.rng = h("div", `Modeling range: ${v.fmt(r[0])} to ${v.fmt(r[1])}`, wrap); v.rng.className = "rng";
+  v.input = inp;
+  inp.addEventListener("input", () => { state[v.key] = +inp.value; markPreset(null); update(); });
+});
+const presetBox = document.getElementById("presets");
+const presetButtons = D.scenarios.map((s, i) => {
+  const b = h("button", s.scenario, presetBox);
+  b.addEventListener("click", () => { VARS.forEach(v => { state[v.key] = s[v.key]; v.input.value = s[v.key]; }); markPreset(i); update(); });
+  return b;
+});
+function markPreset(i) { presetButtons.forEach((b, j) => b.classList.toggle("active", j === i)); }
+
+function predict(coef) { return coef["(Intercept)"] + VARS.reduce((a, v) => a + coef[v.key] * state[v.key], 0); }
+function update() {
+  const flags = [];
+  VARS.forEach(v => {
+    v.out.textContent = v.fmt(state[v.key]);
+    const r = D.ranges[v.key], out = state[v.key] < r[0] || state[v.key] > r[1];
+    v.rng.classList.toggle("flag", out);
+    if (out) flags.push(`${v.label} ${v.fmt(state[v.key])} is outside ${v.fmt(r[0])}–${v.fmt(r[1])}`);
+  });
+  const o = predict(D.ols.coef), p = predict(D.lpm.coef);
+  document.getElementById("olsOut").textContent = fmtUSD(o);
+  document.getElementById("olsNote").textContent = `Typical error of this model: about ${fmtUSD(D.ols.rmse)} (RMSE). R² = ${D.ols.r2.toFixed(3)}.`;
+  document.getElementById("lpmOut").textContent = p.toFixed(3);
+  document.getElementById("lpmNote").textContent = (p > 1 || p < 0)
+    ? "Outside 0–1: a linear probability model can do this. Read it as \"very likely\" / \"very unlikely\", not as a real probability."
+    : `Accuracy at a 0.5 cutoff: ${fmtPct(100 * D.lpm.accuracy)}; always guessing "buy": ${fmtPct(100 * D.lpm.baseline)}.`;
+  const f = document.getElementById("flags"); f.replaceChildren();
+  if (flags.length) { const x = h("div", "Extrapolation: " + flags.join("; ") + ". The models never saw values like this.", f); x.className = "flag"; }
+  else h("div", "All inputs are inside the range the models were fitted on.", f);
+  const rows = [["Intercept", "", fmtUSD(D.ols.coef["(Intercept)"]), D.lpm.coef["(Intercept)"].toFixed(4)]];
+  VARS.forEach(v => rows.push([v.label, v.fmt(state[v.key]), fmtUSD(D.ols.coef[v.key] * state[v.key]), (D.lpm.coef[v.key] * state[v.key]).toFixed(4)]));
+  rows.push(["Total", "", fmtUSD(o), p.toFixed(4)]);
+  table("arith", ["Term", "Input", "OLS: coefficient × input", "LPM: coefficient × input"], rows);
+}
+presetButtons[0].click();
+
+// ---------------------------------------------------------------------------
+// CHART 1: RATE BINS (POINT + 10TH-90TH PERCENTILE RANGE, OR WIN RATE BARS)
+// ---------------------------------------------------------------------------
+function barChart(container, items, opts) {
+  const f = frame(container, 900, 340, { t: 34, r: 16, b: 52, l: 74 });
+  const vals = items.map(opts.value), lows = opts.low ? items.map(opts.low) : vals, highs = opts.high ? items.map(opts.high) : vals;
+  let lo = Math.min(0, ...lows), hi = Math.max(...highs);
+  if (opts.fixed) [lo, hi] = opts.fixed;
+  const pad = (hi - lo) * 0.06; if (!opts.fixed) { hi += pad; if (lo < 0) lo -= pad; }
+  const y = yAxis(f, lo, hi, opts.fmtAxis, opts.yLabel);
+  const bw = f.iw / items.length;
+  items.forEach((d, i) => {
+    const cx = f.m.l + bw * (i + 0.5), v = opts.value(d);
+    el("text", { x: cx, y: f.H - f.m.b + 18, "text-anchor": "middle" }, f.svg, opts.xLabel(d));
+    let mark;
+    if (opts.range) {
+      const g = el("g", { class: "mark" }, f.svg);
+      el("line", { x1: cx, x2: cx, y1: y(opts.low(d)), y2: y(opts.high(d)), stroke: css("--buy"), "stroke-width": 2 }, g);
+      el("circle", { cx, cy: y(v), r: 6, fill: css("--buy"), stroke: css("--card"), "stroke-width": 2 }, g);
+      mark = g;
+    } else {
+      const top = Math.min(y(v), y(0)), hgt = Math.abs(y(v) - y(0)), w = Math.min(64, bw - 6);
+      mark = el("path", { class: "mark", fill: v < 0 ? css("--neg") : css("--buy"),
+        d: roundedBar(cx - w / 2, top, w, Math.max(hgt, 1), v >= 0) }, f.svg);
+      if (opts.labelBars) el("text", { x: cx, y: (v >= 0 ? y(v) - 6 : y(v) + 14), "text-anchor": "middle", class: "lbl" }, f.svg, opts.labelBars(d));
+    }
+    const hit = el("rect", { class: "hit", x: cx - bw / 2, y: f.m.t, width: bw, height: f.ih }, f.svg);
+    bindTip(hit, mark, () => opts.tipValue(d), () => opts.tipLines(d));
+  });
+  if (opts.xTitle) el("text", { x: f.m.l + f.iw / 2, y: f.H - 8, "text-anchor": "middle" }, f.svg, opts.xTitle);
+}
+function roundedBar(x, y, w, hgt, up) {
+  const r = Math.min(4, w / 2, hgt);
+  return up
+    ? `M${x},${y + hgt} V${y + r} Q${x},${y} ${x + r},${y} H${x + w - r} Q${x + w},${y} ${x + w},${y + r} V${y + hgt} Z`
+    : `M${x},${y} V${y + hgt - r} Q${x},${y + hgt} ${x + r},${y + hgt} H${x + w - r} Q${x + w},${y + hgt} ${x + w},${y + hgt - r} V${y} Z`;
+}
+const commonLines = d => [`n = ${fmtN(d.n)} purchase months`, `Buy win rate: ${fmtPct(d.buy_win_rate_pct)}`, `Median advantage: ${fmtUSD(d.median_net_buy_advantage)}`, `10th–90th percentile: ${fmtUSD(d.p10_net)} to ${fmtUSD(d.p90_net)}`];
+
+segmented("rate", m => barChart(document.getElementById("chRate"), D.by_rate, m === "med" ? {
+  range: true, value: d => d.median_net_buy_advantage, low: d => d.p10_net, high: d => d.p90_net,
+  fmtAxis: fmtUSDk, yLabel: "Net buy advantage after 5 years (dot = median, line = 10th–90th percentile)",
+  xLabel: d => d.rate_bin.toFixed(2) + "%", xTitle: "Mortgage rate bin (start of 0.25-point bin)",
+  tipValue: d => fmtUSD(d.median_net_buy_advantage) + " median", tipLines: d => [`Rate ${d.rate_bin.toFixed(2)}–${(d.rate_bin + 0.24).toFixed(2)}%`, ...commonLines(d)]
+} : {
+  value: d => d.buy_win_rate_pct, fixed: [0, 110], fmtAxis: v => v + "%", yLabel: "Share of purchase months where buying won",
+  labelBars: d => fmtPct(d.buy_win_rate_pct, 0),
+  xLabel: d => d.rate_bin.toFixed(2) + "%", xTitle: "Mortgage rate bin (start of 0.25-point bin)",
+  tipValue: d => fmtPct(d.buy_win_rate_pct) + " buy wins", tipLines: d => [`Rate ${d.rate_bin.toFixed(2)}–${(d.rate_bin + 0.24).toFixed(2)}%`, ...commonLines(d)]
+}));
+table("tbRate", ["Rate bin", "n", "Buy win rate", "Median advantage", "10th pct", "90th pct"],
+  D.by_rate.map(d => [d.rate_bin.toFixed(2) + "%", fmtN(d.n), fmtPct(d.buy_win_rate_pct), fmtUSD(d.median_net_buy_advantage), fmtUSD(d.p10_net), fmtUSD(d.p90_net)]));
+
+// ---------------------------------------------------------------------------
+// CHART 2: PRICE-TO-RENT DECILES
+// ---------------------------------------------------------------------------
+const decLabel = d => d.ptr_min.toFixed(1) + "–" + d.ptr_max.toFixed(1);
+segmented("dec", m => barChart(document.getElementById("chDec"), D.by_decile, m === "win" ? {
+  value: d => d.buy_win_rate_pct, fixed: [0, 110], fmtAxis: v => v + "%", yLabel: "Share of purchase months where buying won",
+  labelBars: d => fmtPct(d.buy_win_rate_pct, 0), xLabel: decLabel, xTitle: "Price-to-rent range of each decile",
+  tipValue: d => fmtPct(d.buy_win_rate_pct) + " buy wins", tipLines: d => [`Decile ${d.ptr_decile}: price-to-rent ${decLabel(d)}`, ...commonLines(d)]
+} : {
+  value: d => d.median_net_buy_advantage, fmtAxis: fmtUSDk, yLabel: "Median net buy advantage after 5 years",
+  labelBars: d => fmtUSDk(d.median_net_buy_advantage), xLabel: decLabel, xTitle: "Price-to-rent range of each decile",
+  tipValue: d => fmtUSD(d.median_net_buy_advantage) + " median", tipLines: d => [`Decile ${d.ptr_decile}: price-to-rent ${decLabel(d)}`, ...commonLines(d)]
+}));
+table("tbDec", ["Decile", "Price-to-rent", "n", "Buy win rate", "Median advantage", "10th pct", "90th pct"],
+  D.by_decile.map(d => [String(d.ptr_decile), decLabel(d), fmtN(d.n), fmtPct(d.buy_win_rate_pct), fmtUSD(d.median_net_buy_advantage), fmtUSD(d.p10_net), fmtUSD(d.p90_net)]));
+
+// ---------------------------------------------------------------------------
+// CHART 3: PURCHASE YEAR
+// ---------------------------------------------------------------------------
+segmented("year", m => barChart(document.getElementById("chYear"), D.by_year, m === "med" ? {
+  value: d => d.median_net_buy_advantage, fmtAxis: fmtUSDk, yLabel: "Median net buy advantage after 5 years",
+  labelBars: d => fmtUSDk(d.median_net_buy_advantage), xLabel: d => String(d.purchase_year), xTitle: "Purchase year",
+  tipValue: d => fmtUSD(d.median_net_buy_advantage) + " median", tipLines: d => [`Bought in ${d.purchase_year}, sold in ${d.purchase_year + 5}`, ...commonLines(d)]
+} : {
+  value: d => d.buy_win_rate_pct, fixed: [0, 110], fmtAxis: v => v + "%", yLabel: "Share of purchase months where buying won",
+  labelBars: d => fmtPct(d.buy_win_rate_pct, 1), xLabel: d => String(d.purchase_year), xTitle: "Purchase year",
+  tipValue: d => fmtPct(d.buy_win_rate_pct) + " buy wins", tipLines: d => [`Bought in ${d.purchase_year}, sold in ${d.purchase_year + 5}`, ...commonLines(d)]
+}));
+table("tbYear", ["Purchase year", "n", "Buy win rate", "Median advantage", "10th pct", "90th pct"],
+  D.by_year.map(d => [String(d.purchase_year), fmtN(d.n), fmtPct(d.buy_win_rate_pct), fmtUSD(d.median_net_buy_advantage), fmtUSD(d.p10_net), fmtUSD(d.p90_net)]));
+
+// ---------------------------------------------------------------------------
+// CHART 4: SIZE TIERS (HORIZONTAL BOX PLOTS FROM SAVED PERCENTILES)
+// ---------------------------------------------------------------------------
+(function () {
+  const f = frame(document.getElementById("chTier"), 900, 250, { t: 20, r: 24, b: 44, l: 130 });
+  const lo = Math.min(...D.by_tier.map(d => d.p05)) * 1.1, hi = Math.max(...D.by_tier.map(d => d.p95)) * 1.05;
+  const x = v => f.m.l + f.iw * (v - lo) / (hi - lo);
+  for (const t of ticks(lo, hi, 6)) {
+    el("line", { x1: x(t), x2: x(t), y1: f.m.t, y2: f.H - f.m.b, class: t === 0 ? "zero" : "grid" }, f.svg);
+    el("text", { x: x(t), y: f.H - f.m.b + 18, "text-anchor": "middle" }, f.svg, fmtUSDk(t));
+  }
+  el("text", { x: f.m.l + f.iw / 2, y: f.H - 6, "text-anchor": "middle" }, f.svg, "Net buy advantage after 5 years");
+  const bh = f.ih / D.by_tier.length;
+  D.by_tier.forEach((d, i) => {
+    const cy = f.m.t + bh * (i + 0.5), g = el("g", { class: "mark" }, f.svg), c = css("--buy");
+    el("text", { x: f.m.l - 10, y: cy + 4, "text-anchor": "end", class: "lbl" }, f.svg, d.size_tier);
+    el("line", { x1: x(d.p05), x2: x(d.p95), y1: cy, y2: cy, stroke: c, "stroke-width": 2 }, g);
+    el("rect", { x: x(d.p25), y: cy - 16, width: x(d.p75) - x(d.p25), height: 32, rx: 4, fill: c, "fill-opacity": 0.25, stroke: c, "stroke-width": 2 }, g);
+    el("line", { x1: x(d.med), x2: x(d.med), y1: cy - 16, y2: cy + 16, stroke: c, "stroke-width": 3 }, g);
+    const hit = el("rect", { class: "hit", x: f.m.l, y: cy - bh / 2, width: f.iw, height: bh }, f.svg);
+    bindTip(hit, g, () => fmtUSD(d.med) + " median", () => [d.size_tier + `, n = ${fmtN(d.n)}`, `Middle half: ${fmtUSD(d.p25)} to ${fmtUSD(d.p75)}`, `5th–95th pct: ${fmtUSD(d.p05)} to ${fmtUSD(d.p95)}`, `Buying lost money vs. renting: ${fmtPct(100 * d.share_loss)} of months`]);
+  });
+  table("tbTier", ["Size tier", "n", "5th pct", "25th pct", "Median", "75th pct", "95th pct", "Share where renting won"],
+    D.by_tier.map(d => [d.size_tier, fmtN(d.n), fmtUSD(d.p05), fmtUSD(d.p25), fmtUSD(d.med), fmtUSD(d.p75), fmtUSD(d.p95), fmtPct(100 * d.share_loss)]));
+})();
+
+// ---------------------------------------------------------------------------
+// CHART 5: MARKET BACKDROP (ONE SERIES AT A TIME, CROSSHAIR)
+// ---------------------------------------------------------------------------
+const BACK = {
+  zhvi: { label: "Median metro home value (ZHVI)", fmt: fmtUSD, axis: fmtUSDk },
+  zori: { label: "Median metro rent (ZORI), dollars per month", fmt: fmtUSD, axis: v => "$" + fmtN(v) },
+  rate: { label: "30-year fixed mortgage rate (%)", fmt: v => v.toFixed(2) + "%", axis: v => v + "%" },
+  spx: { label: "S&P 500, monthly average of daily closes", fmt: v => fmtN(v), axis: v => fmtN(v) }
+};
+segmented("back", key => {
+  const s = BACK[key], data = D.backdrop, f = frame(document.getElementById("chBack"), 900, 320, { t: 34, r: 20, b: 36, l: 74 });
+  const vals = data.map(d => d[key]); let lo = Math.min(...vals), hi = Math.max(...vals); const pad = (hi - lo) * 0.08; lo -= pad; hi += pad;
+  const x = i => f.m.l + f.iw * i / (data.length - 1);
+  const iFirst = data.findIndex(d => d.date === D.first_buy), iLast = data.findIndex(d => d.date === D.last_buy);
+  el("rect", { x: x(iFirst), y: f.m.t, width: x(iLast) - x(iFirst), height: f.ih, fill: css("--buy"), "fill-opacity": 0.07 }, f.svg);
+  el("text", { x: x(iFirst) + 6, y: f.m.t + 14, "text-anchor": "start" }, f.svg, "Purchases with a 5-year outcome");
+  const y = yAxis(f, lo, hi, s.axis, s.label);
+  data.forEach((d, i) => { if (d.date.endsWith("-01") && +d.date.slice(0, 4) % 2 === 1) el("text", { x: x(i), y: f.H - f.m.b + 18, "text-anchor": "middle" }, f.svg, d.date.slice(0, 4)); });
+  el("path", { d: data.map((d, i) => (i ? "L" : "M") + x(i).toFixed(1) + "," + y(d[key]).toFixed(1)).join(""), fill: "none", stroke: css("--buy"), "stroke-width": 2 }, f.svg);
+  const hair = el("line", { y1: f.m.t, y2: f.H - f.m.b, stroke: css("--muted"), "stroke-width": 1, visibility: "hidden" }, f.svg);
+  const dot = el("circle", { r: 5, fill: css("--buy"), stroke: css("--card"), "stroke-width": 2, visibility: "hidden" }, f.svg);
+  const hit = el("rect", { class: "hit", x: f.m.l, y: f.m.t, width: f.iw, height: f.ih, tabindex: 0, role: "img", "aria-label": s.label + " by month. Use left and right arrow keys to read values." }, f.svg);
+  let idx = data.length - 1;
+  const show = (e, i) => {
+    idx = Math.max(0, Math.min(data.length - 1, i)); const d = data[idx];
+    hair.setAttribute("x1", x(idx)); hair.setAttribute("x2", x(idx)); hair.setAttribute("visibility", "visible");
+    dot.setAttribute("cx", x(idx)); dot.setAttribute("cy", y(d[key])); dot.setAttribute("visibility", "visible");
+    const lines = [monthName(d.date), s.label];
+    if (key === "zhvi" || key === "zori") lines.push(`Median across ${d.metros} metros with both values`);
+    showTip(e, s.fmt(d[key]), lines);
+  };
+  hit.addEventListener("pointermove", e => { const r = hit.getBoundingClientRect(); show(e, Math.round((e.clientX - r.left) / r.width * (data.length - 1))); });
+  hit.addEventListener("pointerleave", () => { hair.setAttribute("visibility", "hidden"); dot.setAttribute("visibility", "hidden"); hideTip(); });
+  hit.addEventListener("focus", e => show(e, idx));
+  hit.addEventListener("blur", () => { hair.setAttribute("visibility", "hidden"); dot.setAttribute("visibility", "hidden"); hideTip(); });
+  hit.addEventListener("keydown", e => { if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); show({ type: "focus", target: hit }, idx + (e.key === "ArrowRight" ? 1 : -1)); } });
+});
+table("tbBack", ["Month", "Metros", "Median home value", "Median rent", "Mortgage rate", "S&P 500"],
+  D.backdrop.filter(d => d.date.endsWith("-01") || d.date === D.backdrop[D.backdrop.length - 1].date)
+    .map(d => [d.date, String(d.metros), fmtUSD(d.zhvi), fmtUSD(d.zori), d.rate.toFixed(2) + "%", fmtN(d.spx)]));
+
+// ---------------------------------------------------------------------------
+// CHART 6: CORRELATION HEATMAP (DIVERGING: ORANGE - NEUTRAL GRAY - BLUE)
+// ---------------------------------------------------------------------------
+(function () {
+  const names = { net_buy_advantage_dollars: "Buy advantage ($)", buy_beats_rent: "Buy wins (0/1)", mortgage30_rate: "Mortgage rate",
+                  price_to_rent: "Price-to-rent", zhvi: "Home value", SizeRank: "Size rank" };
+  const keys = D.corr.map(r => r.variable), n = keys.length;
+  const f = frame(document.getElementById("chCorr"), 900, 400, { t: 10, r: 10, b: 60, l: 140 });
+  const cw = f.iw / n, ch = f.ih / n;
+  const mix = (a, b, t) => { const p = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)); const A = p(a), B = p(b);
+    return "rgb(" + A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(",") + ")"; };
+  const neutral = "#d9d9d9", pos = css("--pos"), neg = css("--neg");
+  D.corr.forEach((row, i) => {
+    el("text", { x: f.m.l - 8, y: f.m.t + ch * (i + 0.5) + 4, "text-anchor": "end", class: "lbl" }, f.svg, names[row.variable]);
+    keys.forEach((k, j) => {
+      const r = row[k], fill = r >= 0 ? mix(neutral, pos.length === 7 ? pos : "#0072B2", Math.abs(r)) : mix(neutral, neg.length === 7 ? neg : "#E69F00", Math.abs(r));
+      const rect = el("rect", { class: "mark", x: f.m.l + cw * j + 1, y: f.m.t + ch * i + 1, width: cw - 2, height: ch - 2, rx: 4, fill }, f.svg);
+      const t = el("text", { x: f.m.l + cw * (j + 0.5), y: f.m.t + ch * (i + 0.5) + 4, "text-anchor": "middle" }, f.svg, r.toFixed(2));
+      t.style.fill = Math.abs(r) > 0.6 ? "#ffffff" : "#222222";
+      const hit = el("rect", { class: "hit", x: f.m.l + cw * j, y: f.m.t + ch * i, width: cw, height: ch }, f.svg);
+      bindTip(hit, rect, () => "r = " + r.toFixed(3), () => [names[row.variable] + " vs. " + names[k], `n = ${fmtN(D.n_model)} purchase months`]);
+    });
+    el("text", { x: f.m.l + cw * (i + 0.5), y: f.H - f.m.b + 20, "text-anchor": "middle", class: "lbl" }, f.svg, names[row.variable]);
+  });
+  table("tbCorr", ["", ...keys.map(k => names[k])], D.corr.map(r => [names[r.variable], ...keys.map(k => r[k].toFixed(3))]));
+})();
+
+// ---------------------------------------------------------------------------
+// MODEL SUMMARY
+// ---------------------------------------------------------------------------
+(function () {
+  const lab = { "(Intercept)": "Intercept", mortgage30_rate: "Mortgage rate (per percentage point)", price_to_rent: "Price-to-rent (per point)",
+                zhvi: "Home value (per dollar)", SizeRank: "Size rank (per rank)" };
+  table("tbCoef", ["Term", "OLS: dollars of buy advantage", "LPM: change in probability"],
+    Object.keys(lab).map(k => [lab[k], D.ols.coef[k].toLocaleString("en-US", { maximumSignificantDigits: 6 }), D.lpm.coef[k].toPrecision(4)]));
+  document.getElementById("fitNote").textContent = `n = ${fmtN(D.n_model)} for both. OLS: R² = ${D.ols.r2.toFixed(4)}, RMSE = ${fmtUSD(D.ols.rmse)}. LPM: R² = ${D.lpm.r2.toFixed(4)}, accuracy at 0.5 = ${fmtPct(100 * D.lpm.accuracy)} vs. ${fmtPct(100 * D.lpm.baseline)} for always predicting "buy". Coefficients hold the other three predictors fixed and describe associations in 2015–2021 purchases, not causes. Full tables with standard errors: output/tables/ols_coefficients.csv and lpm_coefficients.csv.`;
+
+  const cal = D.calibration, f = frame(document.getElementById("chCal"), 900, 360, { t: 34, r: 20, b: 44, l: 64 });
+  const lo = -0.15, hi = 1.2, x = v => f.m.l + f.iw * (v - lo) / (hi - lo);
+  const y = yAxis(f, 0, 1, v => Math.round(v * 100) + "%", "Actual share where buying won");
+  for (const t of [0, 0.25, 0.5, 0.75, 1]) el("text", { x: x(t), y: f.H - f.m.b + 18, "text-anchor": "middle" }, f.svg, t.toFixed(2));
+  el("text", { x: f.m.l + f.iw / 2, y: f.H - 6, "text-anchor": "middle" }, f.svg, "Mean predicted probability in the bin (LPM, uncapped)");
+  el("line", { x1: x(0), y1: y(0), x2: x(1), y2: y(1), stroke: css("--muted"), "stroke-dasharray": "4 4" }, f.svg);
+  el("line", { x1: x(1), x2: x(1), y1: f.m.t, y2: f.H - f.m.b, class: "grid" }, f.svg);
+  const maxN = Math.max(...cal.map(d => d.n));
+  cal.forEach(d => {
+    const r = 5 + 13 * Math.sqrt(d.n / maxN);
+    const c = el("circle", { class: "mark", cx: x(d.mean_prob), cy: y(d.actual_share), r, fill: css("--buy"), "fill-opacity": 0.8, stroke: css("--card"), "stroke-width": 2 }, f.svg);
+    const hit = el("circle", { class: "hit", cx: x(d.mean_prob), cy: y(d.actual_share), r: Math.max(r, 12) }, f.svg);
+    bindTip(hit, c, () => fmtPct(100 * d.actual_share) + " actually won",
+      () => [`Mean predicted probability ${d.mean_prob.toFixed(3)}`, `n = ${fmtN(d.n)} purchase months`]);
+  });
+  table("tbCal", ["Bin (predicted)", "n", "Mean predicted", "Actual share"],
+    cal.map(d => [d.bin < 0 ? "below 0" : d.bin >= 1.1 ? "1.1 and above" : d.bin.toFixed(1) + "–" + (d.bin + 0.1).toFixed(1), fmtN(d.n), d.mean_prob.toFixed(3), fmtPct(100 * d.actual_share)]));
+  const c = (a, p) => D.lpm.conf.find(z => z.actual === a && z.predicted === p).n;
+  table("tbConf", ["Actual outcome", "Predicted rent (0)", "Predicted buy (1)", "Total"], [
+    ["Rent + invest won (0)", fmtN(c(0, 0)), fmtN(c(0, 1)), fmtN(c(0, 0) + c(0, 1))],
+    ["Buy won (1)", fmtN(c(1, 0)), fmtN(c(1, 1)), fmtN(c(1, 0) + c(1, 1))]
+  ]);
+})();
+
+// REDRAW ON LIGHT/DARK CHANGE SO COLORS FOLLOW THE SELECTED THEME
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => location.reload());
+</script>
+</body>
+</html>
