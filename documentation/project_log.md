@@ -116,6 +116,34 @@ Student's plan (2026-12-18, own words summarized): compare renting vs buying wit
 
 _Rows rewritten 2026-12-19 for Buy vs. Rent; the earlier rows described the dropped bank topic (targets nim_4q_ahead and loss_next4q) and remain in git history. Item-by-item course checklist: `documentation/checklist_status.md` (12 done, 8 partly, 2 missing). Merge records: the prompt-log rows for the PR #17 and PR #18 merges are on `main`; the row for the PR #20 merge is on branch `claude/project-thread-1j5iqe` until its next merge._
 
+## 1a. What we found, Parts 1-11 (student's outline)
+
+_Added 2026-12-19 from the student's outline. Every number is copied from the file named in the Source column. Parts of the outline that no repo file supports were left out of this table and are listed underneath it._
+
+| Part | What we found | Source |
+|---|---|---|
+| 1 Problem | The scope is metro-month Buy vs. Rent for purchase months January 2015 to November 2021, with a 5-year holding period, 20% down, and the down payment otherwise invested in the S&P 500. The targets are `net_buy_advantage_dollars` (OLS) and `buy_beats_rent` (LPM). | README.md; documentation/proposal.md; documentation/eda_plan.md |
+| 2 Data & viability | Zillow ZHVI and ZORI, FRED MORTGAGE30US and Shiller ie_data.xls are all accessible. The scorecard scores 8 pass, 3 concern and 0 fail. The concerns are the license, the documentation, and room to grow: only 20% down is modeled, and there is no client income, debt or risk measure. The Zillow and Shiller licenses are UNVERIFIED, and the verdict (go, rescope or no-go) is not yet recorded. | documentation/proposal.md (rows 11 and 36); documentation/data_provenance.md |
+| 3 Data audit | All 4 raw files are checked against SHA-256 checksums. The United States aggregate row is left out of the panel. The Shiller file has to be downloaded by hand. | output/tables/raw_file_checksums.csv; documentation/wrangling_log.md (M2); scripts/00_download_raw_data.R |
+| 4 Wrangling | The clean panel `metro_month_clean.csv` has 54,178 rows and 19 columns covering 705 metros. 22,160 of those rows, from 331 metros, have both 5-year targets. | documentation/wrangling_log.md; output/tables/html_data.json (n_model, n_metros_model) |
+| 5 Validation | `08_validate_codebook.R` first failed 15 of 29 tests because the codebook had no ranges. After the observed min/max for 14 numeric variables and the 50 StateName codes were added to codebook.md, all 29 tests passed. Those bounds are observed values, so they detect later changes rather than prove plausibility. `03_validate_data.R` passes 18 of 18. | documentation/validation_run_08_2026-12-19.txt; output/tables/validation_results.csv |
+| 6 EDA | Price-to-rent and home value are highly correlated (r = 0.81, n = 22,160). The buy win rate ranges from 97.3% (2017 purchases, n = 3,127) to 75.4% (2021 purchases, n = 3,435). The number of metro-months per purchase year rises from 2,565 (2015) to 3,435 (2021), so the set of metros changes over time. Timing confounding of the rate comparison was flagged. | output/tables/correlation_matrix.csv; output/tables/eda_by_purchase_year.csv; documentation/postmortem_evidence.md (P71) |
+| 7 Descriptive | Buying beat renting in 19,814 of 22,160 metro purchase months (89.4%) across 331 metros. The median 5-year advantage of buying was $48,112. | output/tables/html_data.json (win_share, median_adv); output/tables/lpm_classification_table.csv |
+| 8 Predictive | The OLS model of `net_buy_advantage_dollars` has R-squared 0.123 and RMSE $46,472 (n = 22,160). The LPM of `buy_beats_rent` has R-squared 0.200 and accuracy 90.3% (20,019 of 22,160 correct at a 0.5 cutoff), against an 89.4% majority baseline. | output/tables/model_fit.csv; output/tables/lpm_classification_table.csv |
+| 9 Prescriptive | The 3 client scenarios predict $55,292 (probability 0.927), $48,248 (0.811) and $41,587 (0.530). The third uses a 6.5% rate, outside the observed 2.67-4.855% range. Only 20% down is modeled, with no client income, debt-to-income cap or risk measure. | output/tables/scenario_predictions.csv; documentation/proposal.md (row 11) |
+| 10 Report | Tables, figures (6 EDA + 3 model) and `report/static/overleaf_package.zip` are built by `07_report_assets.R`. The PDF is compiled in Overleaf. A number audit of the PDF is not yet recorded. | scripts/07_report_assets.R; report/static/; Section 1 row 10 |
+| 11 Packaging & Pages | The interactive report is marked live on GitHub Pages. `postmortem.md` (15 ratings, 6 answers) was checked against `postmortem_evidence.md` and 0 contradictions were found. The README AI-use statement is still marked "Draft wording by Claude". | documentation/checklist_status.md (item 20); documentation/postmortem.md; README.md (AI use) |
+
+**Not written in, because no repo file supports it (student to confirm or drop):**
+
+1. Part 2, "Verdict set to rescope". proposal.md still reads "Verdict (go, rescope or no-go): [author to decide]".
+2. Parts 4, 7 and 10, "220 balanced-panel metros across 7 years". No file in documentation/, output/tables/ or report/static/ mentions a 220-metro balanced panel.
+3. Part 7, "mean wealth gap". Only the median ($48,112) is in output/tables/, and CLAUDE.md sets "average" = median.
+4. Part 8, "AUC". No AUC is computed in output/tables/.
+5. Part 9, "key prescriptive takeaway". The table gives the scenario numbers only. Interpreting them is left to the student.
+6. Part 10, "reconciled to the 220-panel scope". There is no record of this (see item 2).
+7. Part 11, "updated README.md AI-use disclosure". The README section is still Claude's draft for the student to rewrite. Also, "main / /docs" as the Pages source is not recorded in any file. Only "live" is recorded (checklist item 20).
+
 ## 1b. Problem statements (student's own words)
 
 ### Draft 1 (2026-12-07), verbatim
