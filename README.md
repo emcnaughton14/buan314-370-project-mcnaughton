@@ -42,9 +42,9 @@ Tested 2026-12-19: a fresh copy of this repository plus the Shiller file, run wi
 | `scripts/01a_audit_data.R` | Read-only audit of the joined file | `documentation/data_audit.md`, `output/tables/audit_*.csv` |
 | `scripts/02_clean_data.R` | Builds price-to-rent and the two 5-year targets, then drops rows missing a home value or rent | `data/processed/metro_month_clean.csv` |
 | `scripts/03_validate_data.R` | 18 tests: unique IDs, row counts, value ranges, target rules | `output/tables/validation_results.csv` |
+| `scripts/04_explore.R` | Correlations and grouped summaries for the 4 EDA sub-questions | `output/tables/correlation_matrix.csv`, `eda_by_*.csv` |
+| `scripts/05_figures.R` | Six exploration figures (PNG + PDF, 6.5 in wide) | `output/figures/fig01_*`–`fig06_*`, `output/tables/figure_titles.csv` |
 | `scripts/06_models.R` | OLS regression and linear probability model (lm() only), plots, client scenarios | `output/tables/ols_*.csv`, `lpm_*.csv`, `model_fit.csv`, `scenario_predictions.csv`, `output/figures/fig_*` |
-
-Scripts 04 and 05 (exploration figures) are not written yet.
 
 ## Data sources
 

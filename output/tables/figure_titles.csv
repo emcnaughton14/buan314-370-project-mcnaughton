@@ -1,0 +1,7 @@
+figure,png,pdf,title
+fig01_rate_vs_buy_advantage,TRUE,TRUE,"Median 5-year buy advantage: $49,000 at 2.5-2.74% rates vs. $60,000 at 4.75-4.99%"
+fig02_price_to_rent_vs_win_rate,TRUE,TRUE,Buying won in 99.8% of the lowest price-to-rent purchases and 51.5% of the highest
+fig03_purchase_year_cohorts,TRUE,TRUE,Buy win rate ranged from 97.3% (2017 purchases) to 75.4% (2021)
+fig04_size_tier_spread,TRUE,TRUE,"Median buy advantage by metro size: $50,900, $48,200, $46,500 (largest to smallest tier)"
+fig05_market_backdrop,TRUE,TRUE,From Jan 2015 to Nov 2026 the median metro home value rose 59% and median rent 52%
+fig06_correlation_heatmap,TRUE,TRUE,Home value (ZHVI) (r = -0.41) and Price-to-rent (r = -0.41) correlate most with buying winning

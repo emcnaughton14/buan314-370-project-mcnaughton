@@ -58,6 +58,9 @@ scale_fill_buan   <- function(...) scale_fill_manual(values = palette_series, ..
 # SAVE ONE FIGURE AS PNG AND PDF, 6.5 INCHES WIDE (FITS A LETTER PAGE WITH 1" MARGINS)
 save_figure <- function(plot, name, height = 4) {
   dir.create("output/figures", showWarnings = FALSE, recursive = TRUE)
+  # WRAP LONG TITLES AND SUBTITLES SO THEY FIT THE 6.5-INCH WIDTH
+  if (!is.null(plot$labels$title))    plot$labels$title    <- stringr::str_wrap(plot$labels$title, 70)
+  if (!is.null(plot$labels$subtitle)) plot$labels$subtitle <- stringr::str_wrap(plot$labels$subtitle, 88)
   ggsave(file.path("output/figures", paste0(name, ".png")), plot, width = 6.5, height = height,
          units = "in", dpi = 300, bg = "white")
   ggsave(file.path("output/figures", paste0(name, ".pdf")), plot, width = 6.5, height = height,

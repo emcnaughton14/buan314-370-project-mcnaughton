@@ -71,6 +71,11 @@ Student's plan (2026-12-18, own words summarized): compare renting vs buying wit
 - `run_all.R` runs 00, 01, 01a, 02, 03, 06 in clean environments and stops at the first failure; README rewritten for the Buy vs. Rent topic with reproduction steps, packages, sources and script table. Fresh-clone test (repository + Shiller file only, other files re-downloaded 2026-12-19): all scripts ran, 18/18 tests passed, `metro_month_clean.csv` and `scenario_predictions.csv` identical byte for byte.
 - Report (Part 10) and interactive page (Part 11) waiting: EDA figures (scripts 04/05) not made; student asked for fig01-fig08 that do not exist.
 - Fixed: `documentation/prompt_log.md` had been cut to its last entry by a faulty append on 2026-12-18 (four times); rebuilt from git history with every entry.
+### Part 6-7 exploration and six figures (2026-12-19)
+- `scripts/04_explore.R` (read-only): Pearson correlations (`output/tables/correlation_matrix.csv`) and grouped summaries `eda_by_rate.csv`, `eda_by_price_to_rent_decile.csv`, `eda_by_purchase_year.csv`, `eda_by_size_tier.csv`; n = 22,160 rows with a target. Size tiers by Zillow SizeRank: 1-50, 51-200, 201+ (grouping inside the script only, not saved to the data).
+- Correlation with buy_beats_rent: price-to-rent -0.411, home value -0.413, mortgage rate 0.158, SizeRank -0.034. Price-to-rent vs home value r = 0.814.
+- `scripts/05_figures.R`: six figures, PNG + PDF, 6.5 in wide, titles built from the data (`output/tables/figure_titles.csv`): fig01 rate bins, fig02 price-to-rent deciles (2,216 rows each), fig03 purchase-year cohorts (win rate 97.3% for 2017 to 75.4% for 2021), fig04 size tiers (medians $50,900 / $48,200 / $46,500), fig05 market backdrop (medians over 208-705 metros a month), fig06 correlation heatmap. Theme now wraps long titles.
+- `run_all.R` now runs 04 and 05 too; full run 0.2 minutes, 18/18 tests pass.
 
 ---
 
