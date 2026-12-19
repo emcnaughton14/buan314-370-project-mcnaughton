@@ -85,6 +85,8 @@ Student's plan (2026-12-18, own words summarized): compare renting vs buying wit
 ### Report fixes before submission (2026-12-19)
 - Executive summary and client recommendations now use the student's own Overleaf wording (taken from their compiled PDF), with every number as an R macro; the older Claude draft blocks, the "[cite: 20]" strings and the draft boxes are gone.
 - Negative numbers in all report tables and macros use a true minus sign (`\ensuremath{-}`); Table 7 ("Client scenarios") shows rates with 2 decimals and the range note as "rate 6.50% is above 4.86%" (was "outside 2.67-4.855"); long code names and file paths in captions can now break across lines; "lm()" is set in plain text so it can't be misread as "1m()".
+### Optional PDF build from R (2026-12-19)
+- `scripts/render_report.R`: checks the working directory is the project folder (has run_all.R, scripts/07_report_assets.R, the .tex); run alone it re-runs 04-07; `render_report_pdf()` uses TinyTeX (`tinytex::latexmk`) or `pdflatex` (2 passes) inside report/, copies the PDF to `output/buy_vs_rent_report.pdf`, prints PASS / FAIL / SKIPPED. With no TeX it prints `install.packages("tinytex"); tinytex::install_tinytex()` and the Overleaf route. Added as the last step of run_all.R (10 scripts; 18/18 tests pass). Tested here only without TeX (SKIPPED path and wrong-folder error); the compile path is untested because no TeX is installed in the cloud copy.
 
 ---
 

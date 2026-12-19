@@ -18,12 +18,14 @@ scripts <- c(
   "scripts/04_explore.R",            # CORRELATIONS + GROUPED SUMMARIES -> output/tables/eda_*.csv
   "scripts/05_figures.R",            # SIX EDA FIGURES -> output/figures/fig01-fig06
   "scripts/06_models.R",             # OLS + LPM, PLOTS, SCENARIOS
-  "scripts/07_report_assets.R"       # LaTeX TABLES/NUMBERS, CHART DATA CHECK, OVERLEAF ZIP
+  "scripts/07_report_assets.R",      # LaTeX TABLES/NUMBERS, CHART DATA CHECK, OVERLEAF ZIP
+  "scripts/render_report.R"          # OPTIONAL: COMPILES THE PDF IF TinyTeX/pdflatex IS INSTALLED (ELSE SKIPS)
 )
 
 if (!file.exists("data/raw/shiller_ie_data.xls"))
   stop("data/raw/shiller_ie_data.xls IS MISSING. DOWNLOAD IT BY HAND FIRST (SEE README.md).")
 
+.run_all_active <- TRUE   # TELLS render_report.R NOT TO RE-RUN 04-07
 start <- Sys.time()
 for (s in scripts) {
   cat("\n\n######## RUNNING", s, "########\n")
