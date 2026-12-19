@@ -44,7 +44,7 @@ _Superseded on 2026-12-18 by the metro panel below and not used in the analysis.
 | Name | Label | Type | Units | From | Transformation |
 |---|---|---|---|---|---|
 | RegionID | Zillow's metro ID | number | | Zillow files | none (join key with date) |
-| SizeRank | Metro size rank (1 = largest metro) | number | rank | Zillow ZHVI file | none. Notes: Zillow metro size rank (1 = largest metro); label supplied and verified against Zillow Research by author because no local Zillow data dictionary file is provided. |
+| SizeRank | Metro size rank (1 = largest metro) | number | rank | Zillow ZHVI file | none. Notes: Zillow metro size rank (1 = largest metro); Label supplied by author and verified against the dataset's metro ordering (1 = New York, 2 = Los Angeles, 3 = Chicago) because Zillow provides no data dictionary defining SizeRank. |
 | RegionName | Metro name, e.g. "New York, NY" | text | | Zillow ZHVI file | none |
 | StateName | State of the metro's principal city | text | | Zillow ZHVI file | none |
 | date | Month, as Zillow labels it (last day of the month) | date | | Zillow column name | wide -> long |

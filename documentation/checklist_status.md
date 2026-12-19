@@ -2,9 +2,9 @@
 
 _Running record of the 22 items on the course checklist, checked against the GitHub repository. Updated after each task. Last update: 2026-12-19 (postmortem.md filled in and merged with PR #18, branch `claude/project-thread-1j5iqe`)._
 
-**Tally: 12 done, 8 partly done, 2 missing.**
+**Tally: 13 done, 7 partly done, 2 missing.**
 
-History: 2026-12-19 audit 6 done / 12 partly / 4 missing -> after Claude's fixes 11 / 7 / 4 -> provenance items settled 11 / 8 / 3 -> Mac R run settled the last data checks, still 11 / 8 / 3 (licenses and citations open) -> postmortem filled in 12 / 8 / 2.
+History: 2026-12-19 audit 6 done / 12 partly / 4 missing -> after Claude's fixes 11 / 7 / 4 -> provenance items settled 11 / 8 / 3 -> Mac R run settled the last data checks, still 11 / 8 / 3 (licenses and citations open) -> postmortem filled in 12 / 8 / 2 -> SizeRank labeled in the codebook 13 / 7 / 2.
 
 ## Still to do (yours: needs your own words or your own action)
 
@@ -16,7 +16,7 @@ History: 2026-12-19 audit 6 done / 12 partly / 4 missing -> after Claude's fixes
 6. **Exploration findings (partly):** write "What we found" for all 4 sub-questions in `documentation/eda_plan.md`.
 7. **AI-use statement (partly):** rewrite the README "AI use" section in your own words, remove the "Draft wording by Claude" line and the [bracket]; add any other AI tool you used.
 8. **Number audit (partly):** check every number in the PDF against `output/tables/` and record that you did it.
-9. **Codebook (partly):** `SizeRank` stays UNDOCUMENTED: Zillow does not define it on its data page or the ZHVI and ZORI methodology pages (checked 2026-12-19). Ask the instructor whether that is acceptable, or ask Zillow Research.
+9. **Codebook (done 2026-12-19):** `SizeRank` now has your label in `documentation/codebook.md` ("Metro size rank (1 = largest metro)"), checked against the metro ordering in the data (1 = New York, 2 = Los Angeles, 3 = Chicago). 0 UNDOCUMENTED remain in the codebook. Zillow itself still does not define SizeRank on the pages checked.
 10. **Commits (partly):** commits on main come from 3 days (Dec 10, 18, 19). History cannot be rewritten; keep committing as you finish the items above.
 11. **Wording flag (your call):** your problem statements say "705 US metro areas"; 705 is the full panel, but the 5-year outcomes and models cover 331 metros. Left as you wrote it.
 12. **Overleaf:** upload the new `report/static/overleaf_package.zip` so your Overleaf copy has the problem statements and equations.
@@ -30,7 +30,7 @@ History: 2026-12-19 audit 6 done / 12 partly / 4 missing -> after Claude's fixes
 | 3 | ~500+ obs, 3+ numeric, 2+ categorical | Done | 22,160 model rows; proposal.md |
 | 4 | Provenance, nothing UNVERIFIED | Partly (4 items: licenses and citations) | documentation/data_provenance.md |
 | 5 | Raw data untouched or download script | Done | scripts/00_download_raw_data.R, 01_collect_and_join.R; Shiller manual steps in README |
-| 6 | Codebook, nothing UNDOCUMENTED | Partly (SizeRank) | documentation/codebook.md |
+| 6 | Codebook, nothing UNDOCUMENTED | Done (SizeRank labeled 2026-12-19; 0 UNDOCUMENTED) | documentation/codebook.md |
 | 7 | Wrangling log adds up; validation passes | Done | documentation/wrangling_log.md; output/tables/validation_results.csv (18/18) |
 | 8 | Exploration plan expect + found | Partly (found blank) | documentation/eda_plan.md |
 | 9 | Correlation table + heat map | Done | output/tables/correlation_matrix.csv; fig06 |
