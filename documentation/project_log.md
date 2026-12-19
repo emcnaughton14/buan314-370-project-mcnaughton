@@ -90,6 +90,8 @@ Student's plan (2026-12-18, own words summarized): compare renting vs buying wit
 ### Versions record and README links (2026-12-19)
 - `scripts/00_record_versions.R` (read-only) wrote `documentation/session_versions.txt`: R 4.3.3 on Ubuntu 24.04 (the cloud workspace that ran every script), tidyverse 2.0.0, readxl 1.4.3, broom 1.0.5, openssl 2.1.1, jsonlite 1.8.8, zip 2.3.1, with a two-sentence restore note. The student's Mac (R 4.6.1) can record its own versions with the same script.
 - The compiled Overleaf PDF (student's 01:54 build) is now in the repo as `report/buy_vs_rent_report.pdf`. README: deliverables table and the run steps (now 5) point to the PDF, the Overleaf zip, the GitHub Pages URL and the postmortem; no other README text changed.
+### Postmortem evidence table (2026-12-19)
+- `documentation/postmortem_evidence.md`: counts per course task (prompts, re-asks/corrections, first-try checkpoint failures, caught assistant errors with quotes, loop-backs) from the prompt log, project log, wrangling log and git history; "no record" where absent; no ratings or prose. Nine prompt-log rows that had been missed on 2026-12-19 were added from the thread first and are labeled as added later.
 
 ---
 
