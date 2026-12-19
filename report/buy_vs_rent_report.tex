@@ -6,7 +6,7 @@
 % EVERY NUMBER COMES FROM R: TABLES AND \newcommand NUMBERS ARE WRITTEN BY
 % scripts/07_report_assets.R INTO tables/; FIGURES BY scripts/05_figures.R
 % AND scripts/06_models.R.
-% SECTIONS MARKED "DRAFT" ARE CLAUDE'S WORDING, FOR THE STUDENT TO REWRITE.
+% EXECUTIVE SUMMARY AND CLIENT RECOMMENDATIONS: STUDENT'S WORDING (FROM OVERLEAF).
 % =============================================================================
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
@@ -19,10 +19,11 @@
 \usepackage{xcolor}
 \usepackage{amsmath}
 \usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\makeatletter\g@addto@macro\UrlBreaks{\do\_}\makeatother % LET \path BREAK AFTER /, . AND _
 \graphicspath{{figures/}}
 \input{tables/numbers.tex}
 
-\newcommand{\draftnote}{\noindent\fcolorbox{orange}{orange!8}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\small\textbf{Draft wording by Claude.} Rewrite this section in your own words before you submit.}}\par\medskip}
 
 \title{Buy or Rent and Invest? Five-Year Outcomes Across US Metros, 2015--2021 Purchases}
 \author{BUAN 314-370 Project \\ Prepared for a loan consultant and wealth management advisor}
@@ -33,19 +34,10 @@
 
 % -----------------------------------------------------------------------------
 \section{Executive summary}
-\draftnote
 
-\textbf{Question.} For a client with a 20\% down payment, did buying a typical home beat renting the same area and investing the down payment (plus any monthly savings) in the S\&P 500 over five years? And how well do four values known on the purchase date (the 30-year mortgage rate, the price-to-rent ratio, the home value and the size of the metro) predict that outcome?
+For a buyer putting 20\% down, does purchasing a home outperform renting and investing the down payment (plus monthly cash-flow differences) in the S\&P 500 over five years---and how well do initial home value, price-to-rent ratio, 30-year mortgage rate, and metro size predict that gap? Across \NModel{} metro purchase windows (\NMetrosModel{} metros, \FirstBuy--\LastBuy) combining Zillow ZHVI/ZORI, Freddie Mac rates, and Shiller S\&P 500 data, buying came out ahead in \WinShare{} of cases (\NWins{} windows), with a median five-year advantage of \MedAdv{} (range: \MinAdv{} to \MaxAdv{}).
 
-\textbf{Data.} \NModel{} metro purchase months (\NMetrosModel{} metros, purchases from \FirstBuy{} to \LastBuy{}, each followed for 60 months) built from Zillow home values and rents, Freddie Mac mortgage rates and Shiller's S\&P 500 series.
-
-\textbf{What the data show.}
-\begin{itemize}
-  \item Buying came out ahead in \NWins{} of \NModel{} purchase months (\WinShare). The median five-year advantage of buying was \MedAdv{} (range \MinAdv{} to \MaxAdv{}).
-  \item The price-to-rent ratio and the home value are the two values most strongly tied to the outcome (correlation with ``buy wins'' of \RPtrWin{} and \RZhviWin{}). Buying won in \DecLowWin{} of purchases in the lowest price-to-rent tenth and \DecHighWin{} in the highest tenth (\DecN{} purchase months each).
-  \item The win rate depends strongly on purchase year: it was highest for 2017 purchases and lowest for 2021 purchases (Table~\ref{tab:year}). All of these five-year windows end in 2020--2026, so they include the 2020--2022 home price surge.
-  \item The regression on the dollar advantage explains \OlsRsq{} of its variation ($R^2$); the linear probability model classifies \LpmAcc{} of purchase months correctly, against \LpmBase{} for always guessing ``buy''.
-\end{itemize}
+Affordability and market timing dominate the comparison: price-to-rent and home value correlate most strongly with winning (both $r=\RPtrWin$), with win rates falling from \DecLowWin{} in the cheapest price-to-rent decile to \DecHighWin{} in the priciest. Because every 60-month window through late 2021 overlaps the 2020--2022 surge, historical odds are elevated; our OLS model explains $R^2=\OlsRsq$ of the dollar gap, while the LPM reaches \LpmAcc{} accuracy versus the \LpmBase{} buy-always baseline.
 
 % -----------------------------------------------------------------------------
 \section{Data and methodology}
@@ -55,11 +47,11 @@
   \item \textbf{Zillow Home Value Index (ZHVI)}, metro level, all homes (single-family and condo), middle tier, smoothed and seasonally adjusted, monthly. Zillow Research, \url{https://www.zillow.com/research/data/}.
   \item \textbf{Zillow Observed Rent Index (ZORI)}, metro level, all homes plus multifamily, smoothed, monthly; begins January 2015. Same page.
   \item \textbf{30-year fixed mortgage rate} (Freddie Mac Primary Mortgage Market Survey), weekly, series MORTGAGE30US, \url{https://fred.stlouisfed.org/series/MORTGAGE30US}. Monthly value = median of the weeks in the month.
-  \item \textbf{S\&P 500}, monthly average of daily closes, from Robert Shiller's \emph{U.S. Stock Markets 1871--Present} file (\texttt{ie\_data.xls}), \url{http://www.econ.yale.edu/~shiller/data.htm}. Downloaded by hand; SHA-256 recorded in \texttt{documentation/data\_provenance.md}.
+  \item \textbf{S\&P 500}, monthly average of daily closes, from Robert Shiller's \emph{U.S. Stock Markets 1871--Present} file (\path{ie_data.xls}), \url{http://www.econ.yale.edu/~shiller/data.htm}. Downloaded by hand; SHA-256 recorded in \path{documentation/data_provenance.md}.
 \end{itemize}
 
 \subsection{Building the data}
-Zillow's two files were reshaped to one row per metro per month and joined on Zillow's metro ID and month, keeping metros present in both files from January 2015 (\NPanel{} rows: 705 metros $\times$ 143 months, no duplicate keys). The national ``United States'' row was left out. The monthly mortgage rate and S\&P 500 value were joined by month. Rows missing a home value or a rent were dropped (student decision), leaving \NClean{} rows in \NMetrosClean{} metros. \TestsPassed{} validation tests pass (\texttt{output/tables/validation\_results.csv}).
+Zillow's two files were reshaped to one row per metro per month and joined on Zillow's metro ID and month, keeping metros present in both files from January 2015 (\NPanel{} rows: 705 metros $\times$ 143 months, no duplicate keys). The national ``United States'' row was left out. The monthly mortgage rate and S\&P 500 value were joined by month. Rows missing a home value or a rent were dropped (student decision), leaving \NClean{} rows in \NMetrosClean{} metros. \TestsPassed{} validation tests pass (\path{output/tables/validation_results.csv}).
 
 \subsection{The five-year buy vs.\ rent calculation}
 For a purchase in month $t$ at the metro's ZHVI, sold in month $t+60$:
@@ -67,7 +59,7 @@ For a purchase in month $t$ at the metro's ZHVI, sold in month $t+60$:
   \item 20\% down, 3\% buyer closing cost, 30-year fixed loan at that month's rate; property tax 1.1\% and maintenance 1\% of the purchase price per year; selling cost 6\% of the sale price. Insurance and HOA fees are not included.
   \item Each month the owner's cost (mortgage payment, tax, maintenance) is compared with that month's rent. Whoever pays less invests the difference in the S\&P 500. The renter also invests the down payment and closing cost at $t$. Money invested in month $m$ grows by $\text{S\&P}(t+60)/\text{S\&P}(t+m)$.
   \item Buyer wealth $=$ ZHVI$(t+60)\times 0.94 -$ loan balance after 60 payments $+$ buyer's investments. Renter wealth $=$ renter's investments.
-  \item \texttt{net\_buy\_advantage\_dollars} $=$ buyer wealth $-$ renter wealth; \texttt{buy\_beats\_rent} $=1$ if it is above zero.
+  \item \path{net_buy_advantage_dollars} $=$ buyer wealth $-$ renter wealth; \path{buy_beats_rent} $=1$ if it is above zero.
 \end{itemize}
 A target exists only when every input is present, so purchase months run from \FirstBuy{} to \LastBuy{} (\NModel{} rows, \NMetrosModel{} metros). Rows from December 2021 to \LastMonth{} stay in the data for the charts but have no five-year outcome yet.
 
@@ -75,15 +67,15 @@ A target exists only when every input is present, so purchase months run from \F
 Every five-year window in the model ends between January 2020 and November 2026, and most end after the 2020--2022 jump in home prices (Figure~\ref{fig:backdrop}). Buyers who purchased before the surge sold into it; 2021 buyers bought near the top and, in this window, sold into flat prices and higher mortgage rates. The results therefore describe this particular period. They are not an estimate of how buying compares with renting in general, and a different decade could look very different.
 
 \subsection{Models}
-Both models are ordinary least squares fitted with \texttt{lm()} in R on all \NModel{} rows, with no train/test split and no automatic variable selection. The predictors are the four values known in the purchase month: \texttt{mortgage30\_rate}, \texttt{price\_to\_rent} (home value divided by one year of rent), \texttt{zhvi} and Zillow's \texttt{SizeRank} (1 = largest metro).
+Both models are ordinary least squares fitted with the R function lm() on all \NModel{} rows, with no train/test split and no automatic variable selection. The predictors are the four values known in the purchase month: \path{mortgage30_rate}, \path{price_to_rent} (home value divided by one year of rent), \path{zhvi} and Zillow's \path{SizeRank} (1 = largest metro).
 \begin{enumerate}
-  \item OLS regression with \texttt{net\_buy\_advantage\_dollars} as the target.
-  \item Linear probability model (OLS on a 0/1 target) with \texttt{buy\_beats\_rent} as the target. Predicted probabilities are not capped.
+  \item OLS regression with \path{net_buy_advantage_dollars} as the target.
+  \item Linear probability model (OLS on a 0/1 target) with \path{buy_beats_rent} as the target. Predicted probabilities are not capped.
 \end{enumerate}
 
 % -----------------------------------------------------------------------------
 \section{Exploratory findings}
-Figures~\ref{fig:rate}--\ref{fig:corr} answer the four sub-questions set before any chart was made (\texttt{documentation/eda\_plan.md}). Counts are in each figure; ``median'' is used for averages.
+Figures~\ref{fig:rate}--\ref{fig:corr} answer the four sub-questions set before any chart was made (\path{documentation/eda_plan.md}). Counts are in each figure; ``median'' is used for averages.
 
 \begin{figure}[H]\centering
 \includegraphics[width=\linewidth]{fig01_rate_vs_buy_advantage.pdf}
@@ -101,7 +93,7 @@ Figures~\ref{fig:rate}--\ref{fig:corr} answer the four sub-questions set before 
 \end{figure}
 
 \begin{table}[H]\centering\small
-\caption{Outcomes by purchase year (\texttt{output/tables/eda\_by\_purchase\_year.csv}).}\label{tab:year}
+\caption[Outcomes by purchase year.]{Outcomes by purchase year (\path{output/tables/eda_by_purchase_year.csv}).}\label{tab:year}
 \input{tables/eda_by_year.tex}
 \end{table}
 
@@ -111,7 +103,7 @@ Figures~\ref{fig:rate}--\ref{fig:corr} answer the four sub-questions set before 
 \end{figure}
 
 \begin{table}[H]\centering\small
-\caption{Outcomes by metro size tier (\texttt{output/tables/eda\_by\_size\_tier.csv}).}\label{tab:tier}
+\caption[Outcomes by metro size tier.]{Outcomes by metro size tier (\path{output/tables/eda_by_size_tier.csv}).}\label{tab:tier}
 \input{tables/eda_by_tier.tex}
 \end{table}
 
@@ -130,7 +122,7 @@ Figures~\ref{fig:rate}--\ref{fig:corr} answer the four sub-questions set before 
 
 \subsection{OLS: five-year dollar advantage of buying}
 \begin{table}[H]\centering\small
-\caption{OLS coefficients, target \texttt{net\_buy\_advantage\_dollars}, $n={}$\NModel{} (\texttt{output/tables/ols\_coefficients.csv}).}\label{tab:ols}
+\caption[OLS coefficients, target net\_buy\_advantage\_dollars, $n={}$\NModel{}.]{OLS coefficients, target \path{net_buy_advantage_dollars}, $n={}$\NModel{} (\path{output/tables/ols_coefficients.csv}).}\label{tab:ols}
 \input{tables/ols_coefficients.tex}
 \end{table}
 Holding the other three predictors fixed, each extra percentage point of mortgage rate goes with \OlsRate{} of buy advantage, each extra point of price-to-rent with \OlsPtr{}, and each extra \$10,000 of home value with \OlsZhviTenK{}. Metro size rank is not statistically different from zero ($p=0.246$). These are associations within 2015--2021 purchases. The mortgage rate in particular moves with the purchase date, so its coefficient also carries the timing effects described in the price-surge caveat.
@@ -147,18 +139,18 @@ Holding the other three predictors fixed, each extra percentage point of mortgag
 
 \subsection{Linear probability model: does buying win?}
 \begin{table}[H]\centering\small
-\caption{LPM coefficients, target \texttt{buy\_beats\_rent} (0/1), $n={}$\NModel{} (\texttt{output/tables/lpm\_coefficients.csv}).}\label{tab:lpm}
+\caption[LPM coefficients, target buy\_beats\_rent (0/1), $n={}$\NModel{}.]{LPM coefficients, target \path{buy_beats_rent} (0/1), $n={}$\NModel{} (\path{output/tables/lpm_coefficients.csv}).}\label{tab:lpm}
 \input{tables/lpm_coefficients.tex}
 \end{table}
 Holding the others fixed, one extra point of mortgage rate goes with a \LpmRatePts{} percentage-point change in the probability that buying wins; one extra point of price-to-rent with \LpmPtrPts{} points; and \$100,000 more home value with \LpmZhviPts{} points. Uncapped predictions run outside 0--1 for \NLpmBelow{} rows (below 0) and \NLpmAbove{} rows (above 1).
 
 \begin{table}[H]\centering\small
-\caption{Model fit (\texttt{output/tables/model\_fit.csv}).}\label{tab:fit}
+\caption[Model fit.]{Model fit (\path{output/tables/model_fit.csv}).}\label{tab:fit}
 \input{tables/model_fit.tex}
 \end{table}
 
 \begin{table}[H]\centering\small
-\caption{LPM classification at a 0.5 cutoff (\texttt{output/tables/lpm\_classification\_table.csv}).}\label{tab:conf}
+\caption[LPM classification at a 0.5 cutoff.]{LPM classification at a 0.5 cutoff (\path{output/tables/lpm_classification_table.csv}).}\label{tab:conf}
 \input{tables/lpm_classification.tex}
 \end{table}
 
@@ -169,7 +161,7 @@ Holding the others fixed, one extra point of mortgage rate goes with a \LpmRateP
 
 % -----------------------------------------------------------------------------
 \section{Scenario analysis}
-Three client profiles were run through both fitted equations (\texttt{output/tables/scenario\_predictions.csv}). The modeling range is \RateMin--\RateMax\% for the mortgage rate, \PtrMin--\PtrMax{} for price-to-rent and \ZhviMin--\ZhviMax{} for home value. Scenario 3's 6.5\% rate is outside the range the models were fitted on, so its predictions are extrapolations and should not be relied on.
+Three client profiles were run through both fitted equations (\path{output/tables/scenario_predictions.csv}). The modeling range is \RateMin--\RateMax\% for the mortgage rate, \PtrMin--\PtrMax{} for price-to-rent and \ZhviMin--\ZhviMax{} for home value. Scenario 3's 6.5\% rate is outside the range the models were fitted on, so its predictions are extrapolations and should not be relied on.
 
 \begin{table}[H]\centering
 \caption{Client scenarios.}\label{tab:scen}
@@ -189,16 +181,15 @@ Three client profiles were run through both fitted equations (\texttt{output/tab
 
 % -----------------------------------------------------------------------------
 \section{Client recommendations}
-\draftnote
 \begin{itemize}
-  \item Use the price-to-rent ratio of the client's target market as the first screen. In this period, buying almost always won in the lowest price-to-rent markets and was close to a coin flip in the highest tenth.
-  \item For clients in high-cost, high price-to-rent markets, show the rent-and-invest alternative side by side, using the client's own rent and price.
-  \item Treat the models as a screening tool, not a forecast. They were fitted on 2015--2021 purchases and on rates of \RateMin--\RateMax\%, below today's rates, so a scenario with a current rate is an extrapolation.
-  \item Before using this for advice, re-run it with the client's own figures and with the costs left out here (insurance, HOA, dividends, taxes).
+  \item \textbf{Screen on price-to-rent first.} Treat local valuation multiples as the initial filter before modeling financing details, since historical outperformance was near-universal in low-ratio metros and closer to a coin flip in the top decile.
+  \item \textbf{Run a side-by-side rent-and-invest baseline.} In expensive, high-ratio markets, compare the client's actual quote against a disciplined S\&P 500 investment schedule rather than assuming equity gains will close the gap.
+  \item \textbf{Flag out-of-sample rate risk.} Because the 2015--2021 sample only spans \RateMin--\RateMax\% mortgage rates, treat higher-rate scenarios as directional stress tests rather than calibrated forecasts.
+  \item \textbf{Customize carrying costs before advising.} Re-run the math with client-specific HOA dues, insurance, taxes, transaction costs, and tax treatment before making a final commitment.
 \end{itemize}
 
 % -----------------------------------------------------------------------------
 \section*{Replication}
-All results are reproduced by \texttt{Rscript run\_all.R} from the project folder after saving the Shiller file to \texttt{data/raw/shiller\_ie\_data.xls} (see \texttt{README.md}). Repository: \url{https://github.com/emcnaughton14/buan314-370-project-mcnaughton}.
+All results are reproduced by \texttt{Rscript run\_all.R} from the project folder after saving the Shiller file to \path{data/raw/shiller_ie_data.xls} (see \path{README.md}). Repository: \url{https://github.com/emcnaughton14/buan314-370-project-mcnaughton}.
 
 \end{document}

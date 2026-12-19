@@ -82,6 +82,9 @@ Student's plan (2026-12-18, own words summarized): compare renting vs buying wit
 - `report/buy_vs_rent_report.tex`: Executive Summary (draft), Data & Methodology (with the 2020-2022 price-surge caveat), Exploratory findings (fig01-fig06 + 2 tables), Regression results (OLS, LPM, fit, classification + 3 model figures), Scenario analysis, Limitations, Client recommendations (draft). Sections marked "Draft wording by Claude" are for the student to rewrite. Not compiled here (no LaTeX installed); compile in Overleaf.
 - `docs/index.html`: one hand-written file, no libraries, SVG charts drawn by its own JavaScript, light and dark mode. Scenario explorer (4 sliders, 3 preset scenarios, out-of-range flags, arithmetic table), 6 interactive charts with tooltips, toggles and table views, coefficient table, LPM calibration chart and 2x2 table. Browser check: no errors; scenario predictions match R ($55,292 / 0.927; $41,587 / 0.530 with the rate flagged).
 - `run_all.R` now runs 07 as well: 9 scripts, 0.2 minutes, 18/18 tests pass.
+### Report fixes before submission (2026-12-19)
+- Executive summary and client recommendations now use the student's own Overleaf wording (taken from their compiled PDF), with every number as an R macro; the older Claude draft blocks, the "[cite: 20]" strings and the draft boxes are gone.
+- Negative numbers in all report tables and macros use a true minus sign (`\ensuremath{-}`); Table 7 ("Client scenarios") shows rates with 2 decimals and the range note as "rate 6.50% is above 4.86%" (was "outside 2.67-4.855"); long code names and file paths in captions can now break across lines; "lm()" is set in plain text so it can't be misread as "1m()".
 
 ---
 
