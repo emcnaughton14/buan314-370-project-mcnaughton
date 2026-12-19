@@ -6,6 +6,12 @@ _Kept in step with `documentation/project_log.md`._
 
 All downloaded by `scripts/01_build_rent_buy_dataset.R` on 2026-12-18 (cloud test run); download dates and sizes are logged in `documentation/rent_buy_download_log.csv`. License and citation wording for Zillow and Freddie Mac is **still to be quoted from their pages** (Part 4 to do); it is not filled in here from memory.
 
+**License check, 2026-12-19:**
+- **FRED / Freddie Mac (MORTGAGE30US):** the series page reads "Copyright, 2016, Freddie Mac. Reprinted with permission." and "Data in this graph are copyrighted. Please review the copyright information in the series notes before sharing." Suggested citation: Freddie Mac, 30-Year Fixed Rate Mortgage Average in the United States [MORTGAGE30US], retrieved from FRED, Federal Reserve Bank of St. Louis, https://fred.stlouisfed.org/series/MORTGAGE30US.
+- **Zillow (ZHVI, ZORI):** https://www.zillow.com/research/data/ states no license or terms of use. Zillow's general Terms of Use page could not be opened from the cloud workspace, so it is not quoted here: still to do.
+- **Shiller (ie_data.xls):** the file's Disclaimer sheet says the data "were developed by Robert J. Shiller using various public sources" and gives no license.
+- **Reposting:** none of these raw files is on GitHub (`.gitignore` keeps `data/raw/` out); the build script re-downloads the Zillow and FRED files.
+
 | Source | Publisher | Address | Version / coverage | File in data/raw | SHA-256 (2026-12-18) |
 |---|---|---|---|---|---|
 | Zillow Home Value Index (ZHVI), county, all homes, middle tier, smoothed, seasonally adjusted | Zillow Research | https://www.zillow.com/research/data/ ; file https://files.zillowstatic.com/research/public_csvs/zhvi/County_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv | 3,107 counties, monthly 2000-03 to 2026-11 | County_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv (13,660,196 bytes) | 9cfdcfab...44f50a |
