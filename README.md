@@ -18,7 +18,14 @@ For a loan consultant and wealth management advisor: across 705 US metros and ev
 
 ## Problem statements
 
-[To come: the author's three problem statements (descriptive, predictive with OLS + LPM, prescriptive), in their own words, will be pasted here.]
+**Descriptive (what happened)**
+For a loan consultant and wealth management advisor, across 705 US metro areas and every purchase month from January 2015 to November 2021, how much did buying a home with 20% down (and covering mortgage, taxes, maintenance, and closing/selling costs) beat or trail renting and putting that cash into the S&P 500 over five years, and how did that gap shift across metros, price-to-rent levels, and interest-rate regimes?
+
+**Predictive (what could happen)**
+On the day a client locks in a purchase, the advisor wants two forecasts using only information available at closing (30-year mortgage rate, price-to-rent ratio, home value, and metro size): (1) the expected five-year net buy-versus-rent wealth advantage in dollars (regression), and (2) whether buying beats renting over five years, coded as 1 for yes and 0 for no (linear probability model).
+
+**Prescriptive (what should be done)**
+Given those five-year return and win-probability estimates, which metros and down-payment structures should a loan consultant and wealth management advisor steer a client toward—or tell them to rent and invest instead—to maximize risk-adjusted five-year wealth while keeping the chance of underperforming renting below a client's set limit and staying within their cash-to-close and monthly debt-service caps?
 
 ## How to reproduce everything
 
