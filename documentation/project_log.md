@@ -87,6 +87,9 @@ Student's plan (2026-12-18, own words summarized): compare renting vs buying wit
 - Negative numbers in all report tables and macros use a true minus sign (`\ensuremath{-}`); Table 7 ("Client scenarios") shows rates with 2 decimals and the range note as "rate 6.50% is above 4.86%" (was "outside 2.67-4.855"); long code names and file paths in captions can now break across lines; "lm()" is set in plain text so it can't be misread as "1m()".
 ### Optional PDF build from R (2026-12-19)
 - `scripts/render_report.R`: checks the working directory is the project folder (has run_all.R, scripts/07_report_assets.R, the .tex); run alone it re-runs 04-07; `render_report_pdf()` uses TinyTeX (`tinytex::latexmk`) or `pdflatex` (2 passes) inside report/, copies the PDF to `output/buy_vs_rent_report.pdf`, prints PASS / FAIL / SKIPPED. With no TeX it prints `install.packages("tinytex"); tinytex::install_tinytex()` and the Overleaf route. Added as the last step of run_all.R (10 scripts; 18/18 tests pass). Tested here only without TeX (SKIPPED path and wrong-folder error); the compile path is untested because no TeX is installed in the cloud copy.
+### Versions record and README links (2026-12-19)
+- `scripts/00_record_versions.R` (read-only) wrote `documentation/session_versions.txt`: R 4.3.3 on Ubuntu 24.04 (the cloud workspace that ran every script), tidyverse 2.0.0, readxl 1.4.3, broom 1.0.5, openssl 2.1.1, jsonlite 1.8.8, zip 2.3.1, with a two-sentence restore note. The student's Mac (R 4.6.1) can record its own versions with the same script.
+- The compiled Overleaf PDF (student's 01:54 build) is now in the repo as `report/buy_vs_rent_report.pdf`. README: deliverables table and the run steps (now 5) point to the PDF, the Overleaf zip, the GitHub Pages URL and the postmortem; no other README text changed.
 
 ---
 

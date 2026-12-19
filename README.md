@@ -8,11 +8,13 @@ For a loan consultant and wealth management advisor: across 705 US metros and ev
 
 | Deliverable | Link |
 |---|---|
-| Static report (PDF, LaTeX/Overleaf) | `report/buy_vs_rent_report.tex`; upload `report/overleaf_package.zip` to Overleaf |
-| Interactive report (GitHub Pages) | `docs/index.html` (open it in a browser; one file, no internet needed) |
+| Static report (PDF) | [report/buy_vs_rent_report.pdf](report/buy_vs_rent_report.pdf) |
+| Report source for Overleaf | [report/overleaf_package.zip](report/overleaf_package.zip) (upload to Overleaf; holds `buy_vs_rent_report.tex`, tables and figures) |
+| Interactive report (GitHub Pages) | https://emcnaughton14.github.io/buan314-370-project-mcnaughton/ (same file: [docs/index.html](docs/index.html)) |
 | Recorded presentation | [to come] |
 | Slides (PDF) | [to come] `presentation/` |
 | Postmortem | [documentation/postmortem.md](documentation/postmortem.md) |
+| R and package versions | [documentation/session_versions.txt](documentation/session_versions.txt) |
 
 ## Problem statements
 
@@ -20,7 +22,7 @@ To come (final wording will be pasted here).
 
 ## How to reproduce everything
 
-1. **Install** R (4.3 or newer) and the packages `tidyverse`, `plotly`, `renv`, `janitor` (`readxl`, `broom` and `openssl` come with tidyverse). Git is optional.
+1. **Install** R (4.3 or newer; the versions used are in `documentation/session_versions.txt`) and the packages `tidyverse`, `plotly`, `renv`, `janitor` (`readxl`, `broom` and `openssl` come with tidyverse). Git is optional.
 2. **Get the one file that cannot be downloaded by script:** open http://www.econ.yale.edu/~shiller/data.htm (it may forward to shillerdata.com), download "U.S. Stock Markets 1871-Present and CAPE Ratio" (`ie_data.xls`), and save it as `data/raw/shiller_ie_data.xls`. Our copy has SHA-256 `fff204626299078fb5ddfa31272739579de493f8e8a68efdf2ebcdc33578f447` (last saved by the source 2026-12-04).
 3. **Run** from a terminal in this folder:
    ```
@@ -28,6 +30,7 @@ To come (final wording will be pasted here).
    ```
    This runs every script below in order, each in a clean environment, and stops with the script's name if one fails. It takes under a minute after the downloads (about 6 MB).
 4. **Check:** the run prints `CHECKS PASSED` (script 01) and `PASSED: 18 FAILED: 0` (script 03). Zillow and FRED update their files over time, so a later download can give slightly different numbers; the checksums of the files we used are in `output/tables/raw_file_checksums.csv` and `documentation/data_provenance.md`.
+5. **Open the results:** the report PDF is `report/buy_vs_rent_report.pdf` (to rebuild it, upload `report/overleaf_package.zip` to Overleaf, or run `Rscript scripts/render_report.R` if TinyTeX is installed); the interactive report is `docs/index.html`, also at https://emcnaughton14.github.io/buan314-370-project-mcnaughton/; the postmortem is `documentation/postmortem.md`.
 
 Tested 2026-12-19: a fresh copy of this repository plus the Shiller file, run with `Rscript run_all.R`, re-downloaded the other files and produced the same cleaned data and scenario predictions byte for byte.
 

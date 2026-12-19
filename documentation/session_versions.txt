@@ -1,0 +1,62 @@
+R AND PACKAGE VERSIONS FOR THE BUY VS. RENT PROJECT
+Recorded: 2026-12-19 02:31 UTC by scripts/00_record_versions.R
+R: R version 4.3.3 (2024-02-29)
+Platform: x86_64-pc-linux-gnu (64-bit)
+Operating system: Ubuntu 24.04.5 LTS
+
+Packages used by the pipeline (name  version):
+  tidyverse  2.0.0
+  dplyr      1.1.4
+  tidyr      1.3.1
+  readr      2.1.5
+  ggplot2    3.4.4
+  stringr    1.5.1
+  purrr      1.0.2
+  tibble     3.2.1
+  lubridate  1.9.3
+  readxl     1.4.3
+  broom      1.0.5
+  scales     1.3.0
+  openssl    2.1.1
+  jsonlite   1.8.8
+  zip        2.3.1
+  tinytex    0.49
+
+Restore note: install this R version (or newer), then in R run
+install.packages(c("tidyverse", "readxl", "broom", "openssl", "jsonlite", "zip")) and, if a newer package
+version changes a result, install the exact version listed above with remotes::install_version("<name>", "<version>").
+Then save the Shiller file to data/raw/shiller_ie_data.xls and run Rscript run_all.R from the project folder (see README.md).
+
+Full sessionInfo():
+R version 4.3.3 (2024-02-29)
+Platform: x86_64-pc-linux-gnu (64-bit)
+Running under: Ubuntu 24.04.5 LTS
+
+Matrix products: default
+BLAS:   /usr/lib/x86_64-linux-gnu/blas/libblas.so.3.12.0 
+LAPACK: /usr/lib/x86_64-linux-gnu/lapack/liblapack.so.3.12.0
+
+locale:
+[1] C
+
+time zone: Etc/UTC
+tzcode source: system (glibc)
+
+attached base packages:
+[1] stats     graphics  grDevices utils     datasets  methods   base     
+
+other attached packages:
+ [1] tinytex_0.49    zip_2.3.1       jsonlite_1.8.8  openssl_2.1.1  
+ [5] scales_1.3.0    broom_1.0.5     readxl_1.4.3    lubridate_1.9.3
+ [9] forcats_1.0.0   stringr_1.5.1   dplyr_1.1.4     purrr_1.0.2    
+[13] readr_2.1.5     tidyr_1.3.1     tibble_3.2.1    ggplot2_3.4.4  
+[17] tidyverse_2.0.0
+
+loaded via a namespace (and not attached):
+ [1] gtable_0.3.4     compiler_4.3.3   tidyselect_1.2.0 R6_2.5.1        
+ [5] generics_0.1.3   backports_1.4.1  munsell_0.5.0    pillar_1.9.0    
+ [9] tzdb_0.4.0       rlang_1.1.3      utf8_1.2.4       stringi_1.8.3   
+[13] xfun_0.41        timechange_0.3.0 cli_3.6.2        withr_2.5.0     
+[17] magrittr_2.0.3   grid_4.3.3       askpass_1.2.0    hms_1.1.3       
+[21] lifecycle_1.0.4  vctrs_0.6.5      glue_1.7.0       cellranger_1.1.0
+[25] fansi_1.0.5      colorspace_2.1-0 tools_4.3.3      pkgconfig_2.0.3 
