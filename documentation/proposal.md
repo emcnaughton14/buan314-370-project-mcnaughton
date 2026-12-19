@@ -39,4 +39,4 @@ Sources checked 2026-12-19: the publisher pages and evidence notes listed in `do
 
 ## Viability check notes
 
-this part has to be completed
+Verdict set to rescope: all four sources are publicly accessible and meet granularity, size (54,178 cleaned rows; 331 metros with 5-year outcomes), documentation, provenance, and privacy standards, with no hard fails. Two concerns remain documented—Zillow and Shiller reuse licenses are marked UNVERIFIED (mitigated by keeping raw files out of the repository and relying on scripted/documented downloads), and borrower risk/debt-to-income levers are outside the dataset and noted as a prescriptive limitation.
