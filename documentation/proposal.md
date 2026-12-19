@@ -33,7 +33,7 @@ Data: Zillow ZHVI and ZORI (metro, monthly), FRED MORTGAGE30US (Freddie Mac, wee
 | 10 | Privacy and ethics | pass | Metro-level index values only: no names, addresses or other personal identifiers. | `documentation/codebook.md` (no person-level columns) |
 | 11 | Room to grow | concern | The data hold one lever the advisor controls: which metro to steer a client toward and when to buy. Missing for the prescriptive statement: down payments other than 20% (only 20% is modeled), each client's income and debt (needed for cash-to-close and debt-service caps), and a risk measure for "risk-adjusted" wealth. | `documentation/codebook.md` (`renter_wealth_t60` and `monthly_pi_payment` use 20% down / 80% loan only) |
 
-**Result:** 8 pass, 3 concern, 0 fail. Verdict (go, rescope or no-go): [author to decide].
+**Result:** 8 pass, 3 concern, 0 fail. Verdict (go, rescope or no-go): rescope.
 
 Sources checked 2026-12-19: the publisher pages and evidence notes listed in `documentation/data_provenance.md`.
 

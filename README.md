@@ -11,8 +11,8 @@ For a loan consultant and wealth management advisor: across 705 US metros and ev
 | Static report (PDF) | [report/static/buy_vs_rent_report.pdf](report/static/buy_vs_rent_report.pdf) |
 | Report source for Overleaf | [report/static/overleaf_package.zip](report/static/overleaf_package.zip) (upload to Overleaf; holds `buy_vs_rent_report.tex`, tables and figures) |
 | Interactive report (GitHub Pages) | https://emcnaughton14.github.io/buan314-370-project-mcnaughton/ (same file: [docs/index.html](docs/index.html)) |
-| Recorded presentation | [to come] |
-| Slides (PDF) | [to come] `presentation/` |
+| Recorded presentation | Waived by the instructor (no video link needed) |
+| Slides (PDF) | Waived by the instructor (no slides needed) |
 | Postmortem | [documentation/postmortem.md](documentation/postmortem.md) |
 | Checklist status (what is done and what is left) | [documentation/checklist_status.md](documentation/checklist_status.md) |
 | R and package versions | [documentation/session_versions.txt](documentation/session_versions.txt) |
@@ -83,8 +83,4 @@ Full details, licenses still to confirm, and checksums: [documentation/data_prov
 
 ## AI use
 
-_Draft wording by Claude, based on `documentation/prompt_log.md`. The author will check and rewrite it in their own words._
-
-I used Claude Code (Anthropic's coding assistant) from 27 November to 19 December 2026; the 65 entries in `documentation/prompt_log.md` record each prompt. [Add any other assistant you used, for example a chat assistant for brainstorming; none is recorded in the prompt log.] I chose the topic, the decision-maker, the sub-questions and my expectations for them, the models' targets and the scenarios, and approved each data step before it ran. Claude wrote and ran the R code (downloading the Zillow, FRED and Shiller data, joining, cleaning, validation, figures, the OLS and linear probability models), typeset the LaTeX report from R output, built the interactive page in `docs/index.html`, and handled Git and GitHub.
-
-I checked the work by: the validation script `scripts/03_validate_data.R` (18 tests, all pass); a fresh-copy test in which `run_all.R` re-created the cleaned data and scenario predictions identically; checking that the interactive explorer gives the same predictions as R; and reading the compiled PDF myself. Errors caught along the way are in the prompt log, for example Python code written when the rules said R, and a gap in the prompt log itself that was restored from Git history. My assessment of the collaboration is in `documentation/postmortem.md`.
+I used Claude Code to help set up the R scripts, data audits, modeling pipeline, report assets, and GitHub PR workflow, and I used Gemini to sanity-check problem framing, review screenshots, and draft follow-up prompts. Every output was checked against the actual repo files and run outputs—verifying checksums and validation tests, auditing numbers against output/tables/, catching stale wording (like leftover county framing), and keeping my own ratings and prose separate in documentation/postmortem.md. The full record is in documentation/prompt_log.md, documentation/project_log.md, and documentation/postmortem_evidence.md.
