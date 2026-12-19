@@ -11,6 +11,7 @@
 
 scripts <- c(
   "scripts/00_check_setup.R",        # READ-ONLY CHECK OF R, GIT AND PACKAGES
+  "scripts/00_download_raw_data.R",  # CHECK/DOWNLOAD RAW FILES (SKIP IF CHECKSUM MATCHES) -> documentation/data_provenance.md
   "scripts/01_collect_and_join.R",   # DOWNLOAD, CHECKSUM, JOIN -> metro_month_panel.csv
   "scripts/01a_audit_data.R",        # READ-ONLY AUDIT -> documentation/data_audit.md
   "scripts/02_clean_data.R",         # CLEANING + TARGETS -> metro_month_clean.csv
