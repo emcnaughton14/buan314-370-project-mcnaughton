@@ -80,3 +80,26 @@ Added 2026-12-19. Our own groupings, not source variables.
 | size_tier | Metro size tier | categorical (3) | | "Top 50 metros", "Metros 51-200", "Metros 201+" | none | SizeRank | cut at SizeRank 50 and 200 (1 = largest) | Used in `eda_by_size_tier.csv`, fig04 |
 | rate_bin | Mortgage-rate bin | number | percent | 2.50 to 4.75 in 0.25 steps | none | mortgage30_rate | floor(rate x 4) / 4, start of a 0.25-point bin | Used in `eda_by_rate.csv`, fig01 |
 | ptr_decile | Price-to-rent tenth | integer | | 1 (lowest) to 10 (highest), 2,216 rows each | none | price_to_rent | ntile(price_to_rent, 10) over the 22,160 target rows | Used in `eda_by_price_to_rent_decile.csv`, fig02 |
+
+## Allowed ranges and values for validation (`data/processed/metro_month_clean.csv`)
+
+Added 2026-12-19 at the student's request, for `scripts/08_validate_codebook.R`. **These bounds are the observed minimum and maximum of the clean file as of 2026-12-19** (54,178 rows; file SHA-256 f6977f95...e7f604), read with R 4.6.1 on the student's Mac. They are rounded outward at the 4th decimal (minimum down, maximum up) so the observed values themselves fall inside. They describe the data; they are not limits from the publishers, so they detect later changes to the file rather than proving the values are plausible. Missing counts are out of 54,178 rows; NA is allowed only where shown.
+
+| Name | Minimum | Maximum | Missing allowed (observed) |
+|---|---|---|---|
+| RegionID | 394297 | 753928 | 0 |
+| SizeRank | 1 | 937 | 0 |
+| year | 2015 | 2026 | 0 |
+| zhvi | 72759.8576 | 1569428.2550 | 0 |
+| zori | 531.3622 | 4791.7243 | 0 |
+| mortgage30_rate | 2.67 | 7.60 | 0 |
+| mortgage30_weeks | 4 | 5 | 0 |
+| spx_price | 1904.42 | 7726.6928 | 0 |
+| price_to_rent | 6.3986 | 39.8334 | 0 |
+| monthly_pi_payment | 266.6058 | 8311.0380 | 0 |
+| owner_monthly_cost | 393.9355 | 11057.5375 | 0 |
+| buyer_wealth_t60 | 19363.1165 | 770387.7763 | 32018 |
+| renter_wealth_t60 | 21543.4121 | 830006.0955 | 32018 |
+| net_buy_advantage_dollars | -396091.6514 | 287880.7841 | 32018 |
+
+**StateName allowed values** (the 50 two-letter codes observed, no blanks; DC does not occur): AK, AL, AR, AZ, CA, CO, CT, DE, FL, GA, HI, IA, ID, IL, IN, KS, KY, LA, MA, MD, ME, MI, MN, MO, MS, MT, NC, ND, NE, NH, NJ, NM, NV, NY, OH, OK, OR, PA, RI, SC, SD, TN, TX, UT, VA, VT, WA, WI, WV, WY

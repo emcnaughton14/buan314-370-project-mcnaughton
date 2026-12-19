@@ -1,0 +1,44 @@
+# Run log: scripts/08_validate_codebook.R
+# Date: 2026-12-19, run on the student's Mac (R 4.6.1), working directory ~/Documents/buan314
+# Command: Rscript scripts/08_validate_codebook.R
+# Inputs (SHA-256):
+#   documentation/codebook.md            deb4a6f2d094aec08e286695f1c4ecfa5fabb6a773e058531505df8bb21d3c7a
+#   scripts/08_validate_codebook.R       38a0cb30d6ac614c36af835450f01b7577b2685add0c6710a6a2adb21f501d7d
+#   data/processed/metro_month_clean.csv f6977f956ca4113672d187b984155685a0ea5e40d255fd78178611254de7f604 (unchanged)
+# Note: the codebook ranges are the observed min/max of this same file (rounded outward at the 4th decimal),
+#   so the 14 range tests and the StateName test detect future changes to the file; they do not show
+#   that the values are plausible. Column padding below was shortened; words and numbers are as R printed them.
+# Exit code: 0
+
+PASS  1 Identifier          (RegionID, date) is unique                  0 duplicate keys in 54178 rows
+PASS  2 Row count           Rows equal 54,178                           54178 rows, expected 54178
+PASS  2 Row count           Columns equal 19 (codebook heading)         19 columns, expected 19
+PASS  3 Numeric range       RegionID inside codebook range              codebook 394297 to 753928; observed 394,297 to 753,928, 0 NA
+PASS  3 Numeric range       SizeRank inside codebook range              codebook 1 to 937; observed 1 to 937, 0 NA
+PASS  3 Numeric range       year inside codebook range                  codebook 2015 to 2026; observed 2,015 to 2,026, 0 NA
+PASS  3 Numeric range       zhvi inside codebook range                  codebook 72759.8576 to 1569428.255; observed 72,759.86 to 1,569,428, 0 NA
+PASS  3 Numeric range       zori inside codebook range                  codebook 531.3622 to 4791.7243; observed 531.3622 to 4,791.724, 0 NA
+PASS  3 Numeric range       mortgage30_rate inside codebook range       codebook 2.67 to 7.6; observed 2.67 to 7.6, 0 NA
+PASS  3 Numeric range       mortgage30_weeks inside codebook range      codebook 4 to 5; observed 4 to 5, 0 NA
+PASS  3 Numeric range       spx_price inside codebook range             codebook 1904.42 to 7726.6928; observed 1,904.42 to 7,726.693, 0 NA
+PASS  3 Numeric range       price_to_rent inside codebook range         codebook 6.3986 to 39.8334; observed 6.39862 to 39.83332, 0 NA
+PASS  3 Numeric range       monthly_pi_payment inside codebook range    codebook 266.6058 to 8311.038; observed 266.6058 to 8,311.038, 0 NA
+PASS  3 Numeric range       owner_monthly_cost inside codebook range    codebook 393.9355 to 11057.5375; observed 393.9356 to 11,057.54, 0 NA
+PASS  3 Numeric range       buyer_wealth_t60 inside codebook range      codebook 19363.1165 to 770387.7763; observed 19,363.12 to 770,387.8, 32018 NA
+PASS  3 Numeric range       renter_wealth_t60 inside codebook range     codebook 21543.4121 to 830006.0955; observed 21,543.41 to 830,006.1, 32018 NA
+PASS  3 Numeric range       net_buy_advantage_dollars inside codebook range  codebook -396091.6514 to 287880.7841; observed -396,091.7 to 287,880.8, 32018 NA
+PASS  3 Numeric range       date inside 2015-01 to 2026-11 (codebook panel description)  observed 2015-01-31 to 2026-11-30
+PASS  4 Categorical values  buy_beats_rent only 0, 1 or NA              0: 2346, 1: 19814, NA: 32018
+PASS  4 Categorical values  target_inputs_complete only TRUE or FALSE   FALSE: 32018, TRUE: 22160, NA: 0
+PASS  4 Categorical values  StateName only codebook values              50 codebook values, 50 observed, 0 not in codebook:
+PASS  4 Categorical values  RegionName: one name per RegionID           705 IDs, 705 names
+PASS  5 Row accounting      M1: 895 ZHVI rows x 321 months = 287,295    287295 (arithmetic on the log's numbers)
+PASS  5 Row accounting      M2: panel has 100,815 rows = 705 metros x 143 months  100815 rows, 705 metros, 143 months
+PASS  5 Row accounting      M5: panel blanks 284 zhvi, 46,628 zori, 275 both      284 zhvi, 46628 zori, 275 both
+PASS  5 Row accounting      M5: 284 + 46,628 - 275 = 46,637 rows dropped  log arithmetic 46637 ; panel rows missing zhvi or zori 46637
+PASS  5 Row accounting      M5: 100,815 - 46,637 = 54,178 = clean rows     100815 - 46637 = 54178 ; clean has 54178
+PASS  5 Row accounting      Clean rows are exactly the panel rows with both zhvi and zori  0 clean rows not in panel set, 0 panel rows missing from clean
+PASS  5 Row accounting      M7: 22,160 rows have both targets             22160 rows with both targets
+
+ 29 PASS,  0 FAIL of 29 tests
+ALL TESTS PASS
