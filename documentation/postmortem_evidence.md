@@ -8,7 +8,8 @@ _Re-tallied 2026-12-19 under the student's 15 task names, from `documentation/pr
 - The merges of PR #10, #12, #13, #14 and #16 have no prompt-log row of their own. They appear only in git (table under task 13).
 - Card choices are counted as prompts.
 - A row that covers two tasks is counted under both and marked with *.
-- **Recorded after this tally, on the open PR #18 branch (not yet on `main`, not in the counts):** prompt log (2026-12-19): the student's provenance check script, run read-only on the Mac. Checkpoint failure on the first try: as `Rscript -e '...'` it stopped with "Error: '\d' is an unrecognized escape in character string"; it ran unchanged from a temporary .R file. Results are evidence R5 in `documentation/data_provenance.md`.
+- **Recorded after this tally (PR #18, merged 2026-12-19 as afd35d1; not in the counts):** prompt log (2026-12-19): the student's provenance check script, run read-only on the Mac. Checkpoint failure on the first try: as `Rscript -e '...'` it stopped with "Error: '\d' is an unrecognized escape in character string"; it ran unchanged from a temporary .R file. Results are evidence R5 in `documentation/data_provenance.md`.
+- **Numbering after the tally (updated 2026-12-19 from git history):** the counts above cover rows P1-P92 only. Rows from P93 on are numbered as the prompt log stands on `main` after PR #28 (rows from the PR #18 branch were merged in ahead of the re-tally row). The re-tally request first called "P93" is now row P96.
 
 **How the columns are counted**
 - **Prompts:** prompt-log rows assigned to the task.
@@ -170,14 +171,27 @@ Outside the 15 tasks: P12 (2026-11-27): "Pasted professor's example R script; as
 | #14 | 8d39ef7 | no record |
 | #15 | c8d3261 | P89 |
 | #16 | 473e7c8 | no record |
-| #17 | a8d1bfa | no record on `main` (row is on the PR #18 branch) |
+| #17 | a8d1bfa | P93 |
+| #18 | afd35d1 | P99 |
+| #19 | afb75ba | no merge row; the request is P96 (branch `claude/project-thread-abpiuh`, "Re-tally postmortem evidence under the student's 15 task names") |
+| #20 | 0f50f34 | P102 |
+| #21 | 516c668 | P104 |
+| #22 | 6234859 | P107 |
+| #23 | f2f1a1d | P109 |
+| #24 | 4975cd5 | P111 |
+| #25 | 700745b | P113 |
+| #26 | 01bc606 | P115 |
+| #27 | aac35dc | P117 |
+| #28 | 969d8bd | P119 |
+
+_Rows #17-#28 added 2026-12-19 from `git log --merges --first-parent` on `main`; every merge after #18 followed a "Yes, merge it" card choice, as the prompt-log row shows. All merge dates are 2026-12-19, except #17 (2026-12-18 in git)._
 
 ### 14. Prompt log & evidence tally
 - P28 (2026-12-07): "Recap against the instructions; started this log".
 - **Assistant error caught:** project log (2026-12-19): "Fixed: `documentation/prompt_log.md` had been cut to its last entry by a faulty append on 2026-12-18 (four times); rebuilt from git history with every entry." Commit 2af5748 (2026-12-19).
 - **Assistant error caught:** P74 count (see task 6).
 - P65 (2026-12-19): first version of this file. P84 (2026-12-19): "added the two missing prompt-log rows".
-- **Asked again / sent back:** P78 (2026-12-19): "Refreshed postmortem_evidence.md with prompt-log rows P66-P78"; P93 (2026-12-19): this re-tally under the new task names.
+- **Asked again / sent back:** P78 (2026-12-19): "Refreshed postmortem_evidence.md with prompt-log rows P66-P78"; P96 (2026-12-19; first numbered P93): this re-tally under the new task names.
 
 ### 15. Final postmortem audit
 - P67 (2026-12-19): "postmortem.md on the Mac is still the empty template, so no review was possible; no files changed".
