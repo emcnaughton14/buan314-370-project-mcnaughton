@@ -42,8 +42,10 @@ m <- d |> filter(target_inputs_complete)
 predictors <- c("mortgage30_rate", "price_to_rent", "zhvi", "SizeRank")
 
 # ---- HELPERS -----------------------------------------------------------------
-comma  <- function(x, digits = 0) formatC(x, format = "f", digits = digits, big.mark = ",")
-dollar <- function(x) paste0(ifelse(x < 0, "-", ""), "\\$", comma(abs(x)))
+# NEGATIVE NUMBERS GET A TRUE MINUS SIGN (\\ensuremath{-}), NOT A HYPHEN
+minus  <- function(txt) sub("^-", "\\\\ensuremath{-}", txt)
+comma  <- function(x, digits = 0) minus(formatC(x, format = "f", digits = digits, big.mark = ","))
+dollar <- function(x) paste0(ifelse(x < 0, "\\ensuremath{-}", ""), "\\$", formatC(abs(x), format = "f", digits = 0, big.mark = ","))
 pct    <- function(x, digits = 1) paste0(formatC(x, format = "f", digits = digits), "\\%")
 pval   <- function(p) ifelse(p < 0.001, "$<$0.001", formatC(p, format = "f", digits = 3))
 nice_term <- c("(Intercept)" = "Intercept", mortgage30_rate = "Mortgage rate (percentage points)",
@@ -54,14 +56,15 @@ write_tex <- function(lines, file) { writeLines(lines, file.path("report/tables"
 # ---- 1. COEFFICIENT TABLES (booktabs) ----------------------------------------
 coef_table <- function(t, est_fmt, file) {
   rows <- t |> mutate(line = paste0(nice_term[term], " & ", est_fmt(estimate), " & ", est_fmt(std.error), " & ",
-                                    formatC(statistic, format = "f", digits = 2), " & ", pval(p.value), " \\\\"))
+                                    minus(formatC(statistic, format = "f", digits = 2)), " & ", pval(p.value), " \\\\"))
   write_tex(c("\\begin{tabular}{lrrrr}", "\\toprule",
               "Term & Estimate & Std.\\ error & $t$ & $p$-value \\\\", "\\midrule",
               rows$line, "\\bottomrule", "\\end{tabular}"), file)
 }
-ols_fmt <- function(x) ifelse(abs(x) < 1, formatC(x, format = "f", digits = 4), comma(x, 2))
+ols_fmt <- function(x) ifelse(abs(x) < 1, minus(formatC(x, format = "f", digits = 4)), comma(x, 2))
 sci <- function(x) { e <- floor(log10(abs(x))); paste0("$", formatC(x / 10^e, format = "f", digits = 3), "\\times 10^{", e, "}$") }
-lpm_fmt <- function(x) ifelse(abs(x) < 0.001, sci(x), formatC(x, format = "f", digits = 4))
+f4 <- function(x) minus(formatC(x, format = "f", digits = 4))
+lpm_fmt <- function(x) ifelse(abs(x) < 0.001, sci(x), f4(x))
 coef_table(ols, ols_fmt, "ols_coefficients.tex")
 coef_table(lpm, lpm_fmt, "lpm_coefficients.tex")
 
@@ -83,14 +86,26 @@ write_tex(c("\\begin{tabular}{lrrr}", "\\toprule",
             "\\midrule", paste0("Total & ", comma(cn(0, 0) + cn(1, 0)), " & ", comma(cn(0, 1) + cn(1, 1)), " & ", comma(sum(conf$n)), " \\\\"),
             "\\bottomrule", "\\end{tabular}"), "lpm_classification.tex")
 
-write_tex(c("\\begin{tabular}{p{4.2cm}rrrrrrp{2.6cm}}", "\\toprule",
-            "Scenario & Home value & Price-to-rent & Rate (\\%) & Size rank & OLS: buy advantage & LPM: P(buy wins) & Inside modeling range? \\\\",
+scen_range_note <- function(i) {
+  out <- c()
+  for (v in predictors) {
+    lo <- ranges[[paste0(v, "_min")]]; hi <- ranges[[paste0(v, "_max")]]; x <- scen[[v]][i]
+    nm <- c(mortgage30_rate = "rate", price_to_rent = "price-to-rent", zhvi = "home value", SizeRank = "size rank")[[v]]
+    shown <- if (v == "mortgage30_rate") paste0(formatC(x, format = "f", digits = 2), "\\%") else format(x, big.mark = ",")
+    lim <- if (v == "mortgage30_rate") paste0(formatC(c(lo, hi), format = "f", digits = 2), "\\%") else format(c(lo, hi), big.mark = ",")
+    if (x > hi) out <- c(out, paste0("No: ", nm, " ", shown, " is above ", lim[2]))
+    if (x < lo) out <- c(out, paste0("No: ", nm, " ", shown, " is below ", lim[1]))
+  }
+  if (length(out) == 0) "Yes" else paste(out, collapse = "; ")
+}
+ranges <- m |> summarise(across(all_of(predictors), list(min = min, max = max)))
+write_tex(c("\\begin{tabular}{p{3.6cm}rrrrrrp{2.8cm}}", "\\toprule",
+            "Scenario & Home value & Price-to-rent & Rate & Size rank & OLS: buy advantage & LPM: P(buy wins) & Inside modeling range? \\\\",
             "\\midrule",
-            paste0(scen$scenario |> str_remove("^\\d+ "), " & ", dollar(scen$zhvi), " & ", scen$price_to_rent, " & ",
-                   formatC(scen$mortgage30_rate, format = "f", digits = 1), " & ", scen$SizeRank, " & ",
+            paste0(scen$scenario |> str_replace("^(\\d+) ", "\\1. "), " & ", dollar(scen$zhvi), " & ", scen$price_to_rent, " & ",
+                   formatC(scen$mortgage30_rate, format = "f", digits = 2), "\\% & ", scen$SizeRank, " & ",
                    dollar(scen$pred_net_buy_advantage_dollars), " & ", formatC(scen$pred_prob_buy_beats_rent, format = "f", digits = 3),
-                   " & ", if_else(scen$extrapolation_flag == "in range", "Yes",
-                                  paste0("No: ", str_replace_all(scen$extrapolation_flag, "mortgage30_rate", "rate"))), " \\\\"),
+                   " & ", map_chr(seq_len(nrow(scen)), scen_range_note), " \\\\"),
             "\\bottomrule", "\\end{tabular}"), "scenarios.tex")
 
 write_tex(c("\\begin{tabular}{lrrrr}", "\\toprule",
@@ -132,19 +147,19 @@ nums <- c(
   macro("OlsRate",     dollar(ols$estimate[ols$term == "mortgage30_rate"])),
   macro("OlsPtr",      dollar(ols$estimate[ols$term == "price_to_rent"])),
   macro("OlsZhviTenK", dollar(10000 * ols$estimate[ols$term == "zhvi"])),
-  macro("LpmRatePts",  formatC(100 * lpm$estimate[lpm$term == "mortgage30_rate"], format = "f", digits = 1)),
-  macro("LpmPtrPts",   formatC(100 * lpm$estimate[lpm$term == "price_to_rent"], format = "f", digits = 1)),
-  macro("LpmZhviPts",  formatC(100 * 100000 * lpm$estimate[lpm$term == "zhvi"], format = "f", digits = 1)),
+  macro("LpmRatePts", minus(formatC(100 * lpm$estimate[lpm$term == "mortgage30_rate"], format = "f", digits = 1))),
+  macro("LpmPtrPts", minus(formatC(100 * lpm$estimate[lpm$term == "price_to_rent"], format = "f", digits = 1))),
+  macro("LpmZhviPts", minus(formatC(100 * 100000 * lpm$estimate[lpm$term == "zhvi"], format = "f", digits = 1))),
   macro("RateMin",     formatC(ranges$mortgage30_rate_min, format = "f", digits = 2)),
   macro("RateMax",     formatC(ranges$mortgage30_rate_max, format = "f", digits = 2)),
   macro("PtrMin",      formatC(ranges$price_to_rent_min, format = "f", digits = 1)),
   macro("PtrMax",      formatC(ranges$price_to_rent_max, format = "f", digits = 1)),
   macro("ZhviMin",     dollar(ranges$zhvi_min)),
   macro("ZhviMax",     dollar(ranges$zhvi_max)),
-  macro("RPtrWin",     formatC(cm$buy_beats_rent[cm$variable == "price_to_rent"], format = "f", digits = 2)),
-  macro("RZhviWin",    formatC(cm$buy_beats_rent[cm$variable == "zhvi"], format = "f", digits = 2)),
-  macro("RRateWin",    formatC(cm$buy_beats_rent[cm$variable == "mortgage30_rate"], format = "f", digits = 2)),
-  macro("RPtrZhvi",    formatC(cm$zhvi[cm$variable == "price_to_rent"], format = "f", digits = 2)),
+  macro("RPtrWin", minus(formatC(cm$buy_beats_rent[cm$variable == "price_to_rent"], format = "f", digits = 2))),
+  macro("RZhviWin", minus(formatC(cm$buy_beats_rent[cm$variable == "zhvi"], format = "f", digits = 2))),
+  macro("RRateWin", minus(formatC(cm$buy_beats_rent[cm$variable == "mortgage30_rate"], format = "f", digits = 2))),
+  macro("RPtrZhvi", minus(formatC(cm$zhvi[cm$variable == "price_to_rent"], format = "f", digits = 2))),
   macro("DecLowWin",   pct(dec$buy_win_rate_pct[1])),
   macro("DecHighWin",  pct(dec$buy_win_rate_pct[10])),
   macro("DecN",        comma(dec$n[1])),
