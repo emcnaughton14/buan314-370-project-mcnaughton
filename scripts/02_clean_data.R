@@ -59,6 +59,7 @@ p <- panel |>
     loan       = (1 - down_pct) * price,
     r          = mortgage30_rate / 100 / 12,
     monthly_pi_payment = loan * r / (1 - (1 + r)^(-loan_months)),
+    price_to_rent = zhvi / (12 * zori),   # HOME VALUE / ONE YEAR OF RENT (PREDICTOR)
     owner_monthly_cost = monthly_pi_payment + (tax_pct + maint_pct) * price / 12,
     zhvi_t60   = lead(zhvi, hold_months),
     spx_t      = spx_close,
@@ -87,7 +88,7 @@ p <- p |> ungroup() |>
     net_buy_advantage_dollars = buyer_wealth_t60 - renter_wealth_t60,
     buy_beats_rent = if_else(net_buy_advantage_dollars > 0, 1L, 0L)   # NA STAYS NA
   ) |>
-  select(RegionID:spx_close, monthly_pi_payment, owner_monthly_cost,
+  select(RegionID:spx_close, price_to_rent, monthly_pi_payment, owner_monthly_cost,
          target_inputs_complete, buyer_wealth_t60, renter_wealth_t60,
          net_buy_advantage_dollars, buy_beats_rent)
 
