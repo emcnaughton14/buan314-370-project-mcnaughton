@@ -331,3 +331,5 @@ Entries before 2026-12-07 are *(reconstructed)* from chat history. Earlier topic
 7. Part 3 done 2026-12-10. Duplicate download `archive/duplicates/bank_quarter_fdic (3).csv` (identical checksum) can be deleted when the student is ready.
 8. Update your R code: the bank file now lives at `data/processed/bank_quarter_fdic.csv`.
 9. Rent vs buy (2026-12-18): student runs `scripts/00_check_setup.R`, then `scripts/01_build_rent_buy_dataset.R` on the Mac; bank files moved to `archive/bank_topic/` 2026-12-18; Zillow and Freddie Mac license terms still to be quoted for provenance; S&P 500 source for 20 years still open.
+
+- 2026-12-19: README author set to Ethan McNaughton; AI-use statement drafted (labeled "Draft wording by Claude"); problem statements still to come from the author (none for Buy vs. Rent in the record). CLAUDE.md has all sections of the course template; its topic line still says "by US county" though the project is by metro.
