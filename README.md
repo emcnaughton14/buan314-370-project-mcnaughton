@@ -48,6 +48,7 @@ Tested 2026-12-19: a fresh copy of this repository plus the Shiller file, run wi
 | `run_all.R` | Master script: runs all of the below | everything below |
 | `scripts/00_check_setup.R` | Read-only check of R, RStudio, Git and packages | nothing |
 | `scripts/00_theme.R` | Shared colorblind-safe figure theme and color codes (loaded by other scripts) | `output/tables/theme_colors.csv` when run alone |
+| `scripts/00_download_raw_data.R` | Checks each raw file in data/raw against its recorded checksum and downloads only a missing one (the Shiller file is a manual download; the script stops with click-by-click steps if it is missing); records addresses, time, size, checksum, rows and columns | `documentation/data_provenance.md` (raw file record section) |
 | `scripts/01_collect_and_join.R` | Downloads Zillow and FRED files, checksums all raw files, reshapes Zillow to one row per metro-month, joins the mortgage rate and S&P 500; checks row count and unique keys | `data/raw/*`, `output/tables/raw_file_checksums.csv`, `data/processed/metro_month_panel.csv` |
 | `scripts/01a_audit_data.R` | Read-only audit of the joined file | `documentation/data_audit.md`, `output/tables/audit_*.csv` |
 | `scripts/02_clean_data.R` | Builds price-to-rent and the two 5-year targets, then drops rows missing a home value or rent | `data/processed/metro_month_clean.csv` |

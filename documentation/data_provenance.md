@@ -4,6 +4,22 @@ _Kept in step with `documentation/project_log.md`._
 
 ## Rent vs buy project sources (from 2026-12-18)
 
+<!-- RAW FILE RECORD: WRITTEN BY scripts/00_download_raw_data.R (START) -->
+### Raw file record (written by `scripts/00_download_raw_data.R`)
+
+Checked 2026-12-19 06:54 UTC. Rows = data rows (header line not counted; Shiller: monthly rows of the Data sheet). No publisher offers a data-dictionary file to download; definitions are on the landing pages and quoted in `documentation/codebook.md`.
+
+| File in data/raw | Publisher | Landing page | Download address | Bytes | SHA-256 | Rows | Columns | This run |
+|---|---|---|---|---|---|---|---|---|
+| Metro_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv | Zillow Research | https://www.zillow.com/research/data/ | https://files.zillowstatic.com/research/public_csvs/zhvi/Metro_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv | 4,490,615 | ca37a4df9d503f1e84b6ddbbfbaa5a416b759d8f9e58607a029df8b581fdf4b8 | 895 | 326 | already present, checksum matches the record: not downloaded |
+| Metro_zori_uc_sfrcondomfr_sm_month.csv | Zillow Research | https://www.zillow.com/research/data/ | https://files.zillowstatic.com/research/public_csvs/zori/Metro_zori_uc_sfrcondomfr_sm_month.csv | 1,093,949 | 20f90f3208765d9dde09a1710dfb2ba5bb885c2fa60c0422cdeedee83f110b60 | 719 | 148 | already present, checksum matches the record: not downloaded |
+| fred_MORTGAGE30US.csv | Freddie Mac (Primary Mortgage Market Survey), via FRED, Federal Reserve Bank of St. Louis | https://fred.stlouisfed.org/series/MORTGAGE30US | https://fred.stlouisfed.org/graph/fredgraph.csv?id=MORTGAGE30US | 47,123 | 765aa0c382ada4a3380f09f05ad29e98986a184686471d06969180382152367e | 2,908 | 2 | already present, checksum matches the record: not downloaded |
+| shiller_ie_data.xls | Robert J. Shiller, Yale University | http://www.econ.yale.edu/~shiller/data.htm | manual download from the landing page (see below) | 1,666,560 | fff204626299078fb5ddfa31272739579de493f8e8a68efdf2ebcdc33578f447 | 1,872 | 20 | already present, checksum matches the record: not downloaded |
+
+**Manual steps for `shiller_ie_data.xls`:** open http://www.econ.yale.edu/~shiller/data.htm in a browser (it may forward to shillerdata.com), click the link to the U.S. Stock Markets 1871-Present and CAPE Ratio spreadsheet (`ie_data.xls`), and save it unchanged as `data/raw/shiller_ie_data.xls`. The student did this by hand on 2026-12-19; Stooq and Yahoo refused scripted downloads of the S&P 500.
+<!-- RAW FILE RECORD (END) -->
+
+
 All downloaded by `scripts/01_build_rent_buy_dataset.R` on 2026-12-18 (cloud test run); download dates and sizes are logged in `documentation/rent_buy_download_log.csv`. License and citation wording for Zillow and Freddie Mac is **still to be quoted from their pages** (Part 4 to do); it is not filled in here from memory.
 
 **License check, 2026-12-19:**
