@@ -31,7 +31,7 @@ _Compiled 2026-12-19 and refreshed later that day (rows P66–P78 and commits af
 | 10 | The interactive HTML report | 4 (P52*, P54*, P75*, P76*) | no record | 2 (P76: zero-URL check, live link) | no record | no record |
 | 11 | Regression models | 2 (P48, P51*) | no record | 1 (P48) | no record | no record |
 | 12 | Version control and GitHub | 15 (P34, P35, P36, P41*, P42, P55, P56, P60, P62, P64, P66, P70, P72, P73, P77) | 1 (P72) | 1 (P35) | no record | no record |
-| 13 | The replication package | 5 (P52*, P61, P63, P68*, P76*) | no record | 1 (P76: versions file gaps) | no record | no record |
+| 13 | The replication package | 5 (P52*, P61, P63, P68*, P76*) | no record | no record (P76 check result not logged) | no record | no record |
 | 14 | The static report in LaTeX | 5 (P52*, P54*, P57, P58, P75*) | 2 (P57, P58) | no record | 2 (P57) | no record |
 | 15 | Preparing the presentation | 1 (P76*) | no record | no record | no record | no record |
 
@@ -167,7 +167,7 @@ _Compiled 2026-12-19 and refreshed later that day (rows P66–P78 and commits af
 - P61 (2026-12-19): `scripts/render_report.R`
 - P63 (2026-12-19): `documentation/session_versions.txt`
 - P68 (2026-12-19): README author name and AI-use statement, "labeled as a draft".
-- **Checkpoint failure:** P76 (2026-12-19) asked to check `session_versions.txt` against all packages in the scripts. The log row records the check ("Package check") but not its result. The gaps (plotly, renv, janitor and remotes not listed) were reported in the thread, not in the logs.
+- **Versions check:** P76 (2026-12-19) asked to check `session_versions.txt` against all packages in the scripts. The log row records the check ("Package check") but not its result. The gaps (plotly, renv, janitor and remotes not listed) were reported in the thread, not in the logs.
 - P76 (2026-12-19), fresh copy: "fresh copy of main re-run (18/18 tests, all data, tables and PNGs identical, PDFs identical apart from date stamps)".
 
 ### 14. The static report in LaTeX
