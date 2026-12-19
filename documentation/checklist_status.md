@@ -1,6 +1,6 @@
 # Course checklist status
 
-_Running record of the 22 items on the course checklist, checked against the GitHub repository. Updated after each task. Last update: 2026-12-19 (postmortem.md filled in and merged with PR #18, branch `claude/project-thread-1j5iqe`)._
+_Running record of the 22 items on the course checklist, checked against the GitHub repository. Updated after each task. Last update: 2026-12-19 (logs brought up to date through PR #28: prompt log, postmortem_evidence.md merge table, project_log.md; item 17 was already Done, and the checklist has no separate items for the postmortem evidence or the project log, so the tally is unchanged)._
 
 **Tally: 14 done, 6 partly done, 2 missing.**
 
