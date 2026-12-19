@@ -2,9 +2,9 @@
 
 _Running record of the 22 items on the course checklist, checked against the GitHub repository. Updated after each task. Last update: 2026-12-19 (postmortem.md filled in and merged with PR #18, branch `claude/project-thread-1j5iqe`)._
 
-**Tally: 13 done, 7 partly done, 2 missing.**
+**Tally: 14 done, 6 partly done, 2 missing.**
 
-History: 2026-12-19 audit 6 done / 12 partly / 4 missing -> after Claude's fixes 11 / 7 / 4 -> provenance items settled 11 / 8 / 3 -> Mac R run settled the last data checks, still 11 / 8 / 3 (licenses and citations open) -> postmortem filled in 12 / 8 / 2 -> SizeRank labeled in the codebook 13 / 7 / 2.
+History: 2026-12-19 audit 6 done / 12 partly / 4 missing -> after Claude's fixes 11 / 7 / 4 -> provenance items settled 11 / 8 / 3 -> Mac R run settled the last data checks, still 11 / 8 / 3 (licenses and citations open) -> postmortem filled in 12 / 8 / 2 -> SizeRank labeled in the codebook 13 / 7 / 2 -> exploration findings filled 14 / 6 / 2.
 
 ## Still to do (yours: needs your own words or your own action)
 
@@ -13,7 +13,7 @@ History: 2026-12-19 audit 6 done / 12 partly / 4 missing -> after Claude's fixes
 3. **Presentation (missing):** record the 18-22 minute talk (slides and camera both visible, ends with the postmortem), check the link works when signed out, and put the link in README.md.
 4. **Slides PDF (missing):** save the slides as a PDF in `presentation/`, with the prototyped figures. Draft outline: `presentation/storyboard.md`.
 5. **Scorecard verdict (partly):** in `documentation/proposal.md`, replace "[author to decide]" with go / rescope / no-go, and finish or delete the "Viability check notes" line.
-6. **Exploration findings (partly):** write "What we found" for all 4 sub-questions in `documentation/eda_plan.md`.
+6. **Exploration findings (done 2026-12-19):** "What we found" filled for all 4 sub-questions in `documentation/eda_plan.md` with numbers from `output/tables/` (no interpretation), plus a section on the 3 alternative explanations. Rewrite in your own words if you like.
 7. **AI-use statement (partly):** rewrite the README "AI use" section in your own words, remove the "Draft wording by Claude" line and the [bracket]; add any other AI tool you used.
 8. **Number audit (partly):** check every number in the PDF against `output/tables/` and record that you did it.
 9. **Codebook (done 2026-12-19):** `SizeRank` now has your label in `documentation/codebook.md` ("Metro size rank (1 = largest metro)"), checked against the metro ordering in the data (1 = New York, 2 = Los Angeles, 3 = Chicago). 0 UNDOCUMENTED remain in the codebook. Zillow itself still does not define SizeRank on the pages checked.
@@ -32,7 +32,7 @@ History: 2026-12-19 audit 6 done / 12 partly / 4 missing -> after Claude's fixes
 | 5 | Raw data untouched or download script | Done | scripts/00_download_raw_data.R, 01_collect_and_join.R; Shiller manual steps in README |
 | 6 | Codebook, nothing UNDOCUMENTED | Done (SizeRank labeled 2026-12-19; 0 UNDOCUMENTED) | documentation/codebook.md |
 | 7 | Wrangling log adds up; validation passes | Done | documentation/wrangling_log.md; output/tables/validation_results.csv (18/18) |
-| 8 | Exploration plan expect + found | Partly (found blank) | documentation/eda_plan.md |
+| 8 | Exploration plan expect + found | Done (2026-12-19) | documentation/eda_plan.md |
 | 9 | Correlation table + heat map | Done | output/tables/correlation_matrix.csv; fig06 |
 | 10 | 6+ figures, 4+ forms, in LaTeX and slides | Partly (no slides) | output/figures/; report/static/figures/ |
 | 11 | HTML shows same visualizations, 3+ interactive | Done | docs/index.html (all 9 figures, incl. the 2 OLS charts) |
