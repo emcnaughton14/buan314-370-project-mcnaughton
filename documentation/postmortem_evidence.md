@@ -99,6 +99,9 @@ _Compiled 2026-12-19 and refreshed later that day (rows P66–P78 and commits af
   - P41 (2026-12-18): county rent-vs-buy build, later moved to archive/superseded_scripts/ (P45, 2026-12-18)
   - P43 (2026-12-18): metro download
 - **Wrangling log:** steps 1–3 (bank, 2026-12-02 to 2026-12-03), R1–R4 (county, 2026-12-18) and M1–M3 (metro, 2026-12-18).
+- **Recorded after this table was compiled (not in the counts above, which cover P1–P78):**
+  - Prompt log (2026-12-19): provenance fields added from the publishers' pages (PR #15); items 3–6 and 9 settled from logged script output (PR #17).
+  - Prompt log (2026-12-19): the student's provenance check script, run read-only on the Mac. Checkpoint failure on the first try: as `Rscript -e '...'` it stopped with "Error: '\d' is an unrecognized escape in character string"; it ran unchanged from a temporary .R file. Results are evidence R5 in `documentation/data_provenance.md`.
 
 ### 6. Cleaning and preprocessing
 - **Checkpoint failure:** P46 (2026-12-18): "03_validate_data.R (16 pass, 2 fail: S&P 500 missing, no target rows)". After the S&P 500 file arrived: "18/18 tests pass" (P51, 2026-12-19).
