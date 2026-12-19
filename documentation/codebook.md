@@ -93,3 +93,13 @@ Same 11 columns as the panel, plus the columns below. Assumptions are the studen
 | net_buy_advantage_dollars | **Regression target**: buyer minus renter wealth after 5 years | number | US dollars | buyer_wealth_t60 - renter_wealth_t60; NA where inputs are incomplete |
 | buy_beats_rent | **Classification target**: 1 = buying wins, 0 = renting and investing wins | 0/1 | | 1 if net_buy_advantage_dollars > 0, 0 otherwise, NA where the target is NA |
 
+### Analysis groupings (created in `scripts/04_explore.R` for the summary tables and figures; not stored in `data/processed/`)
+
+Added 2026-12-19. Our own groupings, not source variables.
+
+| Name | Label | Type | Units | Allowed values | Missing | From | Transformation | Notes |
+|---|---|---|---|---|---|---|---|---|
+| purchase_year | Calendar year of the purchase month | integer | year | 2015-2021 in the target rows | none | date | year(date) | Used in `eda_by_purchase_year.csv`, fig03 |
+| size_tier | Metro size tier | categorical (3) | | "Top 50 metros", "Metros 51-200", "Metros 201+" | none | SizeRank | cut at SizeRank 50 and 200 (1 = largest) | Used in `eda_by_size_tier.csv`, fig04 |
+| rate_bin | Mortgage-rate bin | number | percent | 2.50 to 4.75 in 0.25 steps | none | mortgage30_rate | floor(rate x 4) / 4, start of a 0.25-point bin | Used in `eda_by_rate.csv`, fig01 |
+| ptr_decile | Price-to-rent tenth | integer | | 1 (lowest) to 10 (highest), 2,216 rows each | none | price_to_rent | ntile(price_to_rent, 10) over the 22,160 target rows | Used in `eda_by_price_to_rent_decile.csv`, fig02 |
