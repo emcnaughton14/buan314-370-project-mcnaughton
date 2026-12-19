@@ -14,6 +14,7 @@
 #   5. THE ROW ACCOUNTING IN documentation/wrangling_log.md ADDS UP
 #
 # RANGES AND VALUES ARE TAKEN ONLY FROM WHAT documentation/codebook.md STATES.
+# THEY ARE READ FROM THE SECTION "Allowed ranges and values for validation".
 # WHERE THE CODEBOOK STATES NO RANGE OR NO LIST OF VALUES, THE TEST FAILS WITH
 # "NO RANGE IN CODEBOOK": THE GAP IS REPORTED, NOT FILLED IN HERE.
 #
@@ -51,24 +52,23 @@ test("2 Row count", "Columns equal 19 (codebook heading)", ncol(clean) == 19,
      paste(ncol(clean), "columns, expected 19"))
 
 # ---- 3. NUMERIC RANGES FROM THE CODEBOOK ------------------------------------
-# ONLY RANGES THE CODEBOOK STATES ARE USED. NA MEANS THE CODEBOOK STATES NONE.
-numeric_ranges <- tribble(
-  ~variable,                   ~low, ~high, ~codebook_text,
-  "RegionID",                  NA,   NA,    NA,
-  "SizeRank",                  NA,   NA,    NA,   # CODEBOOK: "(0 = United States)" ONLY; NO RANGE
-  "year",                      NA,   NA,    NA,
-  "zhvi",                      NA,   NA,    NA,
-  "zori",                      NA,   NA,    NA,
-  "mortgage30_rate",           NA,   NA,    NA,
-  "mortgage30_weeks",          NA,   NA,    NA,
-  "spx_price",                 NA,   NA,    NA,
-  "price_to_rent",             NA,   NA,    NA,
-  "monthly_pi_payment",        NA,   NA,    NA,
-  "owner_monthly_cost",        NA,   NA,    NA,
-  "buyer_wealth_t60",          NA,   NA,    NA,
-  "renter_wealth_t60",         NA,   NA,    NA,
-  "net_buy_advantage_dollars", NA,   NA,    NA
-)
+# RANGES ARE READ FROM documentation/codebook.md, SECTION "Allowed ranges and
+# values for validation". A VARIABLE WITH NO ROW THERE GETS NA AND FAILS WITH
+# "NO RANGE IN CODEBOOK" (CHANGED 2026-12-19: READ FROM THE CODEBOOK INSTEAD OF
+# BEING TYPED IN HERE; THE TEST ITSELF IS UNCHANGED).
+codebook   <- readLines("documentation/codebook.md", warn = FALSE)
+sec_start  <- grep("^## Allowed ranges and values for validation", codebook)
+sec_lines  <- if (length(sec_start) == 1) codebook[sec_start:length(codebook)] else character(0)
+range_rows <- str_match(sec_lines, "^\\| *([A-Za-z0-9_]+) *\\| *(-?[0-9.]+) *\\| *(-?[0-9.]+) *\\|")
+range_rows <- range_rows[!is.na(range_rows[, 1]), , drop = FALSE]
+cb_ranges  <- tibble(variable = range_rows[, 2],
+                     low  = as.numeric(range_rows[, 3]),
+                     high = as.numeric(range_rows[, 4]))
+numeric_vars <- c("RegionID", "SizeRank", "year", "zhvi", "zori", "mortgage30_rate",
+                  "mortgage30_weeks", "spx_price", "price_to_rent", "monthly_pi_payment",
+                  "owner_monthly_cost", "buyer_wealth_t60", "renter_wealth_t60",
+                  "net_buy_advantage_dollars")
+numeric_ranges <- tibble(variable = numeric_vars) |> left_join(cb_ranges, by = "variable")
 for (i in seq_len(nrow(numeric_ranges))) {
   v <- numeric_ranges$variable[i]
   x <- clean[[v]]
@@ -100,9 +100,21 @@ test("4 Categorical values", "target_inputs_complete only TRUE or FALSE",
      all(clean$target_inputs_complete %in% c(TRUE, FALSE)),
      paste(paste(names(table(clean$target_inputs_complete, useNA = "always")),
                  table(clean$target_inputs_complete, useNA = "always"), sep = ": ", collapse = ", ")))
-# CODEBOOK: StateName "State of the metro's principal city": NO LIST OF VALUES
-test("4 Categorical values", "StateName only codebook values", FALSE,
-     paste("NO LIST OF VALUES IN CODEBOOK;", n_distinct(clean$StateName), "distinct values observed"))
+# CODEBOOK: "StateName allowed values" LINE IN THE VALIDATION SECTION.
+# NO SUCH LINE MEANS NO LIST, AND THE TEST FAILS.
+state_line   <- grep("^\\*\\*StateName allowed values\\*\\*", sec_lines, value = TRUE)
+state_values <- if (length(state_line) == 1)
+  str_trim(str_split(str_remove(state_line, "^.*: "), ",")[[1]]) else character(0)
+if (length(state_values) == 0) {
+  test("4 Categorical values", "StateName only codebook values", FALSE,
+       paste("NO LIST OF VALUES IN CODEBOOK;", n_distinct(clean$StateName), "distinct values observed"))
+} else {
+  bad_states <- setdiff(unique(clean$StateName), state_values)
+  test("4 Categorical values", "StateName only codebook values",
+       length(bad_states) == 0 && !any(is.na(clean$StateName)),
+       paste(length(state_values), "codebook values,", n_distinct(clean$StateName), "observed,",
+             length(bad_states), "not in codebook:", paste(bad_states, collapse = " ")))
+}
 # CODEBOOK: RegionName "Metro name": NO LIST; CHECKED AS ONE NAME PER RegionID
 test("4 Categorical values", "RegionName: one name per RegionID",
      all(count(distinct(clean, RegionID, RegionName), RegionID)$n == 1),
