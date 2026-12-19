@@ -4,7 +4,7 @@ _Running record of the 22 items on the course checklist, checked against the Git
 
 **Tally: 13 done, 7 partly done, 2 missing.**
 
-History: 2026-12-19 audit 6 done / 12 partly / 4 missing -> after Claude's fixes 11 / 7 / 4 -> provenance items settled 11 / 8 / 3 -> Mac R run settled the last data checks, still 11 / 8 / 3 (licenses and citations open) -> ... 12 / 8 / 2 -> SizeRank labeled in the codebook 13 / 7 / 2 -> postmortem filled in 12 / 8 / 2.
+History: 2026-12-19 audit 6 done / 12 partly / 4 missing -> after Claude's fixes 11 / 7 / 4 -> provenance items settled 11 / 8 / 3 -> Mac R run settled the last data checks, still 11 / 8 / 3 (licenses and citations open) -> postmortem filled in 12 / 8 / 2 -> SizeRank labeled in the codebook 13 / 7 / 2.
 
 ## Still to do (yours: needs your own words or your own action)
 
