@@ -5,7 +5,8 @@
 #   NOTHING IN THE DATA CHANGES HERE. THIS SCRIPT ONLY RE-PACKAGES SAVED
 #   RESULTS SO THAT EVERY NUMBER IN THE REPORTS COMES FROM R, NOT FROM TYPING:
 #   1. LaTeX TABLES (report/static/tables/*.tex) FROM output/tables/*.csv
-#   2. LaTeX NUMBER MACROS (report/static/tables/numbers.tex) USED IN THE REPORT TEXT
+#   2. LaTeX NUMBER MACROS (report/static/tables/numbers.tex) USED IN THE REPORT TEXT,
+#      AND THE TWO FITTED EQUATIONS (tables/equation_ols.tex, equation_lpm.tex)
 #   3. COPIES OF THE FINISHED FIGURES INTO report/static/figures/ (PDF FOR OVERLEAF)
 #   4. ONE JSON FILE OF CHART DATA FOR THE INTERACTIVE PAGE
 #      (output/tables/html_data.json). docs/index.html CARRIES A COPY OF IT;
@@ -168,6 +169,30 @@ nums <- c(
 )
 write_tex(c("% WRITTEN BY scripts/07_report_assets.R. DO NOT EDIT BY HAND.", nums), "numbers.tex")
 
+# ---- 2b. FITTED EQUATIONS (tables/equation_ols.tex, tables/equation_lpm.tex) ----
+# EACH COEFFICIENT ROUNDED TO 4 SIGNIFICANT DIGITS; VERY SMALL ONES IN x 10^k FORM
+eq_num <- function(x) {
+  a <- abs(x)
+  if (a >= 1000) return(gsub(",", "{,}", formatC(round(a), format = "d", big.mark = ",")))
+  if (a >= 0.001) return(formatC(signif(a, 4), format = "fg", digits = 4))
+  k <- floor(log10(a))
+  paste0(formatC(a / 10^k, format = "f", digits = 3), " \\times 10^{", k, "}")
+}
+eq_terms <- c(mortgage30_rate = "\\text{mortgage rate}", price_to_rent = "\\text{price-to-rent}",
+              zhvi = "\\text{home value}", SizeRank = "\\text{size rank}")
+equation_tex <- function(t, lhs) {
+  b <- setNames(t$estimate, t$term)
+  term_txt <- sapply(predictors, function(v) paste0(ifelse(b[[v]] < 0, " - ", " + "), eq_num(b[[v]]), "\\,", eq_terms[[v]]))
+  c("\\begin{align*}",
+    paste0(lhs, " &= ", ifelse(b[["(Intercept)"]] < 0, "-", ""), eq_num(b[["(Intercept)"]]), term_txt[1], term_txt[2], "\\\\"),
+    paste0("&\\quad", term_txt[3], term_txt[4]),
+    "\\end{align*}")
+}
+write_tex(c("% WRITTEN BY scripts/07_report_assets.R. DO NOT EDIT BY HAND.",
+            equation_tex(ols, "\\text{Predicted buy advantage (\\$)}")), "equation_ols.tex")
+write_tex(c("% WRITTEN BY scripts/07_report_assets.R. DO NOT EDIT BY HAND.",
+            equation_tex(lpm, "\\text{Predicted } P(\\text{buy wins})")), "equation_lpm.tex")
+
 # ---- 3. FIGURES FOR OVERLEAF -------------------------------------------------
 figs <- list.files("output/figures", pattern = "\\.pdf$", full.names = TRUE)
 invisible(file.copy(figs, "report/static/figures", overwrite = TRUE))
@@ -202,6 +227,8 @@ html <- list(
                 zhvi = c(ranges$zhvi_min, ranges$zhvi_max), SizeRank = c(ranges$SizeRank_min, ranges$SizeRank_max)),
   scenarios = scen, by_rate = rate, by_decile = dec, by_year = yr, by_tier = tier_box,
   corr = cm, calibration = calib,
+  # EVERY MODEL ROW FOR THE TWO OLS CHARTS, WHOLE DOLLARS (RESIDUAL = ACTUAL - PREDICTED)
+  ols_points = list(pred = round(fitted(ols_fit)), actual = round(m$net_buy_advantage_dollars)),
   backdrop = backdrop |> mutate(date = format(date, "%Y-%m"))
 )
 json <- jsonlite::toJSON(html, dataframe = "rows", digits = 8, auto_unbox = TRUE)
