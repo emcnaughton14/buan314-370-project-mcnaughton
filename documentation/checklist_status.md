@@ -1,0 +1,49 @@
+# Course checklist status
+
+_Running record of the 22 items on the course checklist, checked against the GitHub repository. Updated after each task. Last update: 2026-12-19 (after Claude's fixes, PR for branch `claude/project-thread-5grqds`)._
+
+**Tally: 11 done, 7 partly done, 4 missing.**
+
+History: 2026-12-19 audit 6 done / 12 partly / 4 missing -> after Claude's fixes 11 / 7 / 4.
+
+## Still to do (yours: needs your own words or your own action)
+
+1. **Provenance (missing):** settle the 9 UNVERIFIED items listed at the bottom of `documentation/data_provenance.md` (Zillow license and citation, ZHVI and ZORI first months, Zillow missing months, FRED missing weeks, Shiller license, citation and end date).
+2. **Postmortem (missing):** fill in `documentation/postmortem.md`: 15 tasks rated with evidence, 6 answers. Evidence is ready in `documentation/postmortem_evidence.md`.
+3. **Presentation (missing):** record the 18-22 minute talk (slides and camera both visible, ends with the postmortem), check the link works when signed out, and put the link in README.md.
+4. **Slides PDF (missing):** save the slides as a PDF in `presentation/`, with the prototyped figures. Draft outline: `presentation/storyboard.md`.
+5. **Scorecard verdict (partly):** in `documentation/proposal.md`, replace "[author to decide]" with go / rescope / no-go, and finish or delete the "Viability check notes" line.
+6. **Exploration findings (partly):** write "What we found" for all 4 sub-questions in `documentation/eda_plan.md`.
+7. **AI-use statement (partly):** rewrite the README "AI use" section in your own words, remove the "Draft wording by Claude" line and the [bracket]; add any other AI tool you used.
+8. **Number audit (partly):** check every number in the PDF against `output/tables/` and record that you did it.
+9. **Codebook (partly):** `SizeRank` stays UNDOCUMENTED: Zillow does not define it on its data page or the ZHVI and ZORI methodology pages (checked 2026-12-19). Ask the instructor whether that is acceptable, or ask Zillow Research.
+10. **Commits (partly):** commits on main come from 3 days (Dec 10, 18, 19). History cannot be rewritten; keep committing as you finish the items above.
+11. **Wording flag (your call):** your problem statements say "705 US metro areas"; 705 is the full panel, but the 5-year outcomes and models cover 331 metros. Left as you wrote it.
+12. **Overleaf:** upload the new `report/static/overleaf_package.zip` so your Overleaf copy has the problem statements and equations.
+
+## All 22 items
+
+| # | Item | Status | Where |
+|---|---|---|---|
+| 1 | Three problem statements in README and both reports | Done (see flag 11) | README.md; report/static/buy_vs_rent_report.tex section 2; docs/index.html "Problem statements" |
+| 2 | Viability scorecard, no fails | Partly (verdict) | documentation/proposal.md |
+| 3 | ~500+ obs, 3+ numeric, 2+ categorical | Done | 22,160 model rows; proposal.md |
+| 4 | Provenance, nothing UNVERIFIED | Missing (9 items) | documentation/data_provenance.md |
+| 5 | Raw data untouched or download script | Done | scripts/00_download_raw_data.R, 01_collect_and_join.R; Shiller manual steps in README |
+| 6 | Codebook, nothing UNDOCUMENTED | Partly (SizeRank) | documentation/codebook.md |
+| 7 | Wrangling log adds up; validation passes | Done | documentation/wrangling_log.md; output/tables/validation_results.csv (18/18) |
+| 8 | Exploration plan expect + found | Partly (found blank) | documentation/eda_plan.md |
+| 9 | Correlation table + heat map | Done | output/tables/correlation_matrix.csv; fig06 |
+| 10 | 6+ figures, 4+ forms, in LaTeX and slides | Partly (no slides) | output/figures/; report/static/figures/ |
+| 11 | HTML shows same visualizations, 3+ interactive | Done | docs/index.html (all 9 figures, incl. the 2 OLS charts) |
+| 12 | Explorer: 2+ controls change a chart and a summary | Done | docs/index.html "Scenario explorer" |
+| 13 | Two models with equation, interpretation, fit, figures, scenarios | Done | report sections 5-6; docs/index.html "Model summary" |
+| 14 | Public repo, commits spread | Partly | GitHub |
+| 15 | README links, run steps, script table, AI-use | Partly (AI-use draft, slide/video links) | README.md |
+| 16 | Fresh-copy test | Done | README.md |
+| 17 | Prompt log covering every part | Done | documentation/prompt_log.md |
+| 18 | Postmortem | Missing | documentation/postmortem.md |
+| 19 | Static report PDF, no code, number audit | Partly (number audit) | report/static/buy_vs_rent_report.pdf |
+| 20 | Interactive report live on GitHub Pages | Done | https://emcnaughton14.github.io/buan314-370-project-mcnaughton/ |
+| 21 | Presentation recording | Missing | - |
+| 22 | Slides PDF | Missing | presentation/ |

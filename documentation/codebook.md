@@ -2,34 +2,11 @@
 
 _Kept in step with `documentation/project_log.md`._
 
-One row per variable. Full FDIC field list: [bank_data_dictionary.md](bank_data_dictionary.md). The complete codebook (label, type, units, allowed range, share missing, source column, transformation, notes) is generated from the processed file in Part 5.
+One row per variable. The current analysis uses the Buy vs. Rent metro panel (sections below from "Buy vs. Rent metro panel"). The earlier bank-topic variables were removed from this file on 2026-12-19 when that topic was dropped; their history is in `documentation/prompt_log.md` and `documentation/project_log.md`.
 
-| Name | Label | Type | Units | Allowed values | Missing | From | Transformation | Notes |
-|---|---|---|---|---|---|---|---|---|
+## Rent vs buy dataset: `data/processed/county_year_rent_buy.csv` (from 2026-12-18; superseded)
 
-Full variable list with FDIC titles: `bank_data_dictionary.md`. It becomes `documentation/codebook.md` in Part 5, with ranges and missing shares computed from the processed file.
-
-Processed file today: `data/bank_quarter_fdic.csv`: 244,615 rows, 54 columns (37 FDIC fields + 17 built columns).
-
-Full variable list with FDIC titles: `documentation/bank_data_dictionary.md`. It becomes `documentation/codebook.md` in Part 5, with ranges and missing shares computed from the processed file.
-
-Processed file today: `data/processed/bank_quarter_fdic.csv` (moved from `data/` on 2026-12-09; same file, SHA-256 bdb37485...d521a): 244,615 rows, 54 columns (37 FDIC fields + 17 built columns).
-
-| Built column | Formula | Role |
-|---|---|---|
-| report_date, year, quarter | from REPDTE | time |
-| size_group | ASSET cut at $1B / $10B / $100B (our cutoffs) | categorical (4) |
-| unrealized_htm, unrealized_afs, unrealized_total | fair value minus amortized cost | $ thousands |
-| unrealized_pct_equity | 100 x unrealized_total / EQ | descriptive outcome, % |
-| mortgage_pct_assets | 100 x LNRERES / ASSET | driver, % |
-| long_mortgage_pct_assets | 100 x (LNRS5T15 + LNRSOV15) / ASSET | driver: "stuck at old low rates", % |
-| deposits_pct_assets, borrowing_pct_assets, insured_pct_domestic_deposits | ratios | drivers, % |
-| uninsured_reported | ASSET >= $1B and DEPUNA present | flag |
-| nim_4q_ahead | NIMY of the same bank 4 quarters later | **regression target**, %; 218,710 rows have it |
-| roa_4q_ahead | ROA of the same bank 4 quarters later | helper |
-| loss_next4q | 1 if roa_4q_ahead < 0, 0 if >= 0, NA otherwise | **classification target**: 9,879 yes / 208,831 no / 25,905 NA |
-
-## Rent vs buy dataset: `data/processed/county_year_rent_buy.csv` (from 2026-12-18)
+_Superseded on 2026-12-18 by the metro panel below and not used in the analysis. Built by `archive/superseded_scripts/01_build_rent_buy_dataset.R`. Kept for the record._
 
 87,210 rows x 24 columns. One row = one county in one year, 2000-2026. Census definitions are the table and line titles from the ACS 2024 5-year table shells (https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/documentation/ACS20245YR_Table_Shells.txt). Census negative codes (e.g. -666666666 = estimate not available) are kept as delivered until the cleaning step.
 
@@ -67,7 +44,7 @@ Processed file today: `data/processed/bank_quarter_fdic.csv` (moved from `data/`
 | Name | Label | Type | Units | From | Transformation |
 |---|---|---|---|---|---|
 | RegionID | Zillow's metro ID | number | | Zillow files | none (join key with date) |
-| SizeRank | Zillow's size rank of the metro (0 = United States) | number | rank | Zillow ZHVI file | none. UNDOCUMENTED on the data page beyond its name |
+| SizeRank | Zillow's size rank of the metro (0 = United States) | number | rank | Zillow ZHVI file | none. UNDOCUMENTED: not defined on the Zillow Research data page or the ZHVI and ZORI methodology pages (checked again 2026-12-19) |
 | RegionName | Metro name, e.g. "New York, NY" | text | | Zillow ZHVI file | none |
 | StateName | State of the metro's principal city | text | | Zillow ZHVI file | none |
 | date | Month, as Zillow labels it (last day of the month) | date | | Zillow column name | wide -> long |

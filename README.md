@@ -14,6 +14,7 @@ For a loan consultant and wealth management advisor: across 705 US metros and ev
 | Recorded presentation | [to come] |
 | Slides (PDF) | [to come] `presentation/` |
 | Postmortem | [documentation/postmortem.md](documentation/postmortem.md) |
+| Checklist status (what is done and what is left) | [documentation/checklist_status.md](documentation/checklist_status.md) |
 | R and package versions | [documentation/session_versions.txt](documentation/session_versions.txt) |
 
 ## Problem statements
@@ -56,7 +57,7 @@ Tested 2026-12-19: a fresh copy of this repository plus the Shiller file, run wi
 | `scripts/04_explore.R` | Correlations and grouped summaries for the 4 EDA sub-questions | `output/tables/correlation_matrix.csv`, `eda_by_*.csv` |
 | `scripts/05_figures.R` | Six exploration figures (PNG + PDF, 6.5 in wide) | `output/figures/fig01_*`–`fig06_*`, `output/tables/figure_titles.csv` |
 | `scripts/06_models.R` | OLS regression and linear probability model (lm() only), plots, client scenarios | `output/tables/ols_*.csv`, `lpm_*.csv`, `model_fit.csv`, `scenario_predictions.csv`, `output/figures/fig_*` |
-| `scripts/07_report_assets.R` | Writes the LaTeX tables and number macros from the saved results, copies the PDF figures for Overleaf, writes the chart data for the interactive page and checks that `docs/index.html` carries the current copy, builds the Overleaf zip | `report/static/tables/*.tex`, `report/static/figures/*.pdf`, `output/tables/html_data.json`, `report/static/overleaf_package.zip` |
+| `scripts/07_report_assets.R` | Writes the LaTeX tables, number macros and the two fitted equations from the saved results, copies the PDF figures for Overleaf, writes the chart data for the interactive page and checks that `docs/index.html` carries the current copy, builds the Overleaf zip | `report/static/tables/*.tex`, `report/static/figures/*.pdf`, `output/tables/html_data.json`, `report/static/overleaf_package.zip` |
 | `scripts/render_report.R` | Optional: compiles `report/static/buy_vs_rent_report.tex` to PDF if TinyTeX or pdflatex is installed; otherwise prints the install command (`install.packages("tinytex"); tinytex::install_tinytex()`) and skips. Run alone, it first re-runs 04-07. Overleaf (upload `report/static/overleaf_package.zip`) still works | `report/static/buy_vs_rent_report.pdf`, `output/buy_vs_rent_report.pdf` |
 
 ## Data sources

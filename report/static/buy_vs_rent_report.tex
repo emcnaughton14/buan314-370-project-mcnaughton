@@ -40,6 +40,19 @@ For a buyer putting 20\% down, does purchasing a home outperform renting and inv
 Affordability and market timing dominate the comparison: price-to-rent and home value correlate most strongly with winning (both $r=\RPtrWin$), with win rates falling from \DecLowWin{} in the cheapest price-to-rent decile to \DecHighWin{} in the priciest. Because every 60-month window through late 2021 overlaps the 2020--2022 surge, historical odds are elevated; our OLS model explains $R^2=\OlsRsq$ of the dollar gap, while the LPM reaches \LpmAcc{} accuracy versus the \LpmBase{} buy-always baseline.
 
 % -----------------------------------------------------------------------------
+\section{Problem statements}
+The three problem statements are the author's own words, copied word for word from \path{README.md}.
+
+\paragraph{Descriptive (what happened)}
+For a loan consultant and wealth management advisor, across 705 US metro areas and every purchase month from January 2015 to November 2021, how much did buying a home with 20\% down (and covering mortgage, taxes, maintenance, and closing/selling costs) beat or trail renting and putting that cash into the S\&P 500 over five years, and how did that gap shift across metros, price-to-rent levels, and interest-rate regimes?
+
+\paragraph{Predictive (what could happen)}
+On the day a client locks in a purchase, the advisor wants two forecasts using only information available at closing (30-year mortgage rate, price-to-rent ratio, home value, and metro size): (1) the expected five-year net buy-versus-rent wealth advantage in dollars (regression), and (2) whether buying beats renting over five years, coded as 1 for yes and 0 for no (linear probability model).
+
+\paragraph{Prescriptive (what should be done)}
+Given those five-year return and win-probability estimates, which metros and down-payment structures should a loan consultant and wealth management advisor steer a client toward---or tell them to rent and invest instead---to maximize risk-adjusted five-year wealth while keeping the chance of underperforming renting below a client's set limit and staying within their cash-to-close and monthly debt-service caps?
+
+% -----------------------------------------------------------------------------
 \section{Data and methodology}
 
 \subsection{Sources}
@@ -125,6 +138,8 @@ Figures~\ref{fig:rate}--\ref{fig:corr} answer the four sub-questions set before 
 \caption[OLS coefficients, target net\_buy\_advantage\_dollars, $n={}$\NModel{}.]{OLS coefficients, target \path{net_buy_advantage_dollars}, $n={}$\NModel{} (\path{output/tables/ols_coefficients.csv}).}\label{tab:ols}
 \input{tables/ols_coefficients.tex}
 \end{table}
+The fitted OLS equation (coefficients from Table~\ref{tab:ols}, rounded to four significant digits):
+\input{tables/equation_ols.tex}
 Holding the other three predictors fixed, each extra percentage point of mortgage rate goes with \OlsRate{} of buy advantage, each extra point of price-to-rent with \OlsPtr{}, and each extra \$10,000 of home value with \OlsZhviTenK{}. Metro size rank is not statistically different from zero ($p=0.246$). These are associations within 2015--2021 purchases. The mortgage rate in particular moves with the purchase date, so its coefficient also carries the timing effects described in the price-surge caveat.
 
 \begin{figure}[H]\centering
@@ -142,6 +157,8 @@ Holding the other three predictors fixed, each extra percentage point of mortgag
 \caption[LPM coefficients, target buy\_beats\_rent (0/1), $n={}$\NModel{}.]{LPM coefficients, target \path{buy_beats_rent} (0/1), $n={}$\NModel{} (\path{output/tables/lpm_coefficients.csv}).}\label{tab:lpm}
 \input{tables/lpm_coefficients.tex}
 \end{table}
+The fitted linear probability model (coefficients from Table~\ref{tab:lpm}, rounded to four significant digits):
+\input{tables/equation_lpm.tex}
 Holding the others fixed, one extra point of mortgage rate goes with a \LpmRatePts{} percentage-point change in the probability that buying wins; one extra point of price-to-rent with \LpmPtrPts{} points; and \$100,000 more home value with \LpmZhviPts{} points. Uncapped predictions run outside 0--1 for \NLpmBelow{} rows (below 0) and \NLpmAbove{} rows (above 1).
 
 \begin{table}[H]\centering\small
